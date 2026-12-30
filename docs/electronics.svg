@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" width="1000" height="720" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <style>
+      .box { fill: #fafafa; stroke: #333; stroke-width: 1.5; }
+      .title { font-size: 15px; font-weight: bold; fill: #111; }
+      .note { font-size: 11.5px; fill: #555; }
+      .pin { font-size: 12px; fill: #111; }
+      .pwr { stroke: #c0392b; stroke-width: 2; fill: none; }
+      .gnd { stroke: #222; stroke-width: 2; fill: none; }
+      .sig { stroke: #1f5fa8; stroke-width: 2; fill: none; }
+      .usb { stroke: #777; stroke-width: 4; fill: none; stroke-linecap: round; }
+      .pwrtxt { fill: #c0392b; font-size: 12px; font-weight: bold; }
+      .sigtxt { fill: #1f5fa8; font-size: 12px; }
+      .usbtxt { fill: #555; font-size: 12px; }
+      .dot { fill: #1f5fa8; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="720" fill="#ffffff"/>
+  <text x="20" y="30" class="title" font-size="18">消火栓 consensus game: electronics</text>
+
+  <!-- Box outline -->
+  <rect x="180" y="45" width="805" height="625" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="8 6" rx="6"/>
+  <text x="975" y="64" text-anchor="end" class="note">inside the hydrant box</text>
+
+  <!-- Supply, outside the box -->
+  <rect x="20" y="100" width="135" height="70" class="box" rx="4"/>
+  <text x="87" y="125" text-anchor="middle" class="title" font-size="13">Pi 4 supply</text>
+  <text x="87" y="143" text-anchor="middle" class="note">5.1 V 3 A USB-C</text>
+  <text x="87" y="159" text-anchor="middle" class="note">in a wall socket, outside</text>
+  <path d="M155 135 H300" class="usb"/>
+  <text x="228" y="126" text-anchor="middle" class="usbtxt">USB-C lead</text>
+  <text x="228" y="155" text-anchor="middle" class="note">via grommet</text>
+
+  <!-- Raspberry Pi -->
+  <rect x="300" y="80" width="220" height="180" class="box" rx="4"/>
+  <text x="410" y="160" text-anchor="middle" class="title">Raspberry Pi 4</text>
+  <text x="410" y="178" text-anchor="middle" class="note">Node server + Chromium kiosk</text>
+  <text x="308" y="139" class="pin">USB-C</text>
+  <text x="512" y="104" text-anchor="end" class="pin">DSI</text>
+  <text x="512" y="194" text-anchor="end" class="pin">USB</text>
+  <text x="512" y="234" text-anchor="end" class="pin">USB</text>
+  <text x="410" y="252" text-anchor="middle" class="pin">USB</text>
+
+  <!-- Display / webcam / speaker -->
+  <rect x="690" y="80" width="270" height="50" class="box" rx="4"/>
+  <text x="705" y="102" class="title" font-size="13">7 inch DSI display</text>
+  <text x="705" y="120" class="note">power from the Pi's 5 V + GND pins</text>
+  <path d="M520 100 H690" class="usb"/>
+  <text x="605" y="92" text-anchor="middle" class="usbtxt">DSI ribbon (short)</text>
+
+  <rect x="690" y="165" width="270" height="40" class="box" rx="4"/>
+  <text x="705" y="190" class="title" font-size="13">USB webcam</text>
+  <path d="M520 190 H690" class="usb"/>
+
+  <rect x="690" y="210" width="270" height="40" class="box" rx="4"/>
+  <text x="705" y="235" class="title" font-size="13">USB speaker</text>
+  <path d="M520 230 H690" class="usb"/>
+
+  <!-- Pi to Uno -->
+  <path d="M410 260 V340" class="usb"/>
+  <text x="420" y="292" class="usbtxt">USB-A → USB-B</text>
+  <text x="420" y="308" class="note">power + serial, 115200 baud</text>
+
+  <!-- Arduino Uno -->
+  <rect x="300" y="340" width="220" height="300" class="box" rx="4"/>
+  <text x="410" y="358" text-anchor="middle" class="pin">USB-B</text>
+  <text x="320" y="480" class="title">Arduino Uno</text>
+  <text x="320" y="498" class="note">sends {"ang","cnt"}</text>
+  <text x="320" y="514" class="note">about 50 times a second</text>
+  <text x="512" y="374" text-anchor="end" class="pin">5V</text>
+  <text x="512" y="414" text-anchor="end" class="pin">GND</text>
+  <text x="512" y="454" text-anchor="end" class="pin">D2 (int)</text>
+  <text x="512" y="494" text-anchor="end" class="pin">D3 (int)</text>
+  <text x="512" y="609" text-anchor="end" class="pin">A0</text>
+
+  <!-- Uno 5V flag -->
+  <path d="M520 370 H560 V356" class="pwr"/>
+  <path d="M550 356 H570" class="pwr"/>
+  <text x="560" y="349" text-anchor="middle" class="pwrtxt">+5V</text>
+  <!-- Uno GND -->
+  <path d="M520 410 H560 V420" class="gnd"/>
+  <path d="M550 420 H570 M554 424 H566 M558 428 H562" class="gnd"/>
+
+  <!-- Signals -->
+  <path d="M520 450 H800" class="sig"/>
+  <text x="590" y="444" class="sigtxt">valve A</text>
+  <path d="M520 490 H800" class="sig"/>
+  <text x="590" y="484" class="sigtxt">valve B</text>
+  <path d="M520 605 H800" class="sig"/>
+  <text x="590" y="599" class="sigtxt">hose angle</text>
+
+  <!-- Pull-up on A: from +5V down to line -->
+  <path d="M650 450 V436 l-7 -3 l14 -6 l-14 -6 l14 -6 l-14 -6 l14 -6 l-7 -3 V384" class="pwr"/>
+  <path d="M640 384 H660" class="pwr"/>
+  <text x="650" y="377" text-anchor="middle" class="pwrtxt">+5V</text>
+  <text x="662" y="416" class="note">4.7 kΩ</text>
+  <circle cx="650" cy="450" r="4" class="dot"/>
+
+  <!-- Pull-up on B: hangs below its line -->
+  <path d="M710 490 V504 l-7 3 l14 6 l-14 6 l14 6 l-14 6 l14 6 l-7 3 V556" class="pwr"/>
+  <path d="M700 556 H720" class="pwr"/>
+  <text x="710" y="572" text-anchor="middle" class="pwrtxt">+5V</text>
+  <text x="722" y="530" class="note">4.7 kΩ</text>
+  <circle cx="710" cy="490" r="4" class="dot"/>
+
+  <!-- Encoder -->
+  <rect x="800" y="340" width="160" height="170" class="box" rx="4"/>
+  <text x="880" y="525" text-anchor="middle" class="note">NPN open collector, 5-24 V</text>
+  <text x="950" y="420" text-anchor="end" class="title" font-size="13">Valve</text>
+  <text x="950" y="437" text-anchor="end" class="title" font-size="13">encoder</text>
+  <text x="950" y="453" text-anchor="end" class="note">E38S6G5</text>
+  <text x="808" y="374" class="pin">+V</text>
+  <text x="808" y="414" class="pin">0V</text>
+  <text x="808" y="454" class="pin">A</text>
+  <text x="808" y="494" class="pin">B</text>
+  <path d="M800 370 H770 V356" class="pwr"/>
+  <path d="M760 356 H780" class="pwr"/>
+  <text x="770" y="349" text-anchor="middle" class="pwrtxt">+5V</text>
+  <path d="M800 410 H770 V420" class="gnd"/>
+  <path d="M760 420 H780 M764 424 H776 M768 428 H772" class="gnd"/>
+
+  <!-- Potentiometer -->
+  <rect x="800" y="555" width="160" height="100" class="box" rx="4"/>
+  <text x="950" y="598" text-anchor="end" class="title" font-size="13">Hose pot</text>
+  <text x="950" y="615" text-anchor="end" class="note">WDD35D4 5K</text>
+  <text x="808" y="579" class="pin">1</text>
+  <text x="808" y="609" class="pin">2 wiper</text>
+  <text x="808" y="639" class="pin">3</text>
+  <path d="M800 575 H770 V566" class="pwr"/>
+  <path d="M760 566 H780" class="pwr"/>
+  <text x="770" y="559" text-anchor="middle" class="pwrtxt">+5V</text>
+  <path d="M800 635 H770 V645" class="gnd"/>
+  <path d="M760 645 H780 M764 649 H776 M768 653 H772" class="gnd"/>
+
+  <!-- Legend -->
+  <g transform="translate(20 690)">
+    <path d="M0 0 H24" class="pwr"/><text x="30" y="4" class="note">5 V</text>
+    <path d="M70 0 H94" class="gnd"/><text x="100" y="4" class="note">GND</text>
+    <path d="M150 0 H174" class="sig"/><text x="180" y="4" class="note">signal</text>
+    <path d="M240 0 H264" class="usb"/><text x="270" y="4" class="note">USB / ribbon</text>
+    <text x="370" y="4" class="note">All +5V and GND symbols connect to the Uno's 5V and GND. One supply powers everything.</text>
+    <text x="370" y="20" class="note">Wire colours differ between encoders and pots: check the datasheet, and check the pot's pins with a multimeter.</text>
+  </g>
+</svg>

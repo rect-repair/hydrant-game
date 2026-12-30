@@ -127,6 +127,8 @@ Stop after milestone 1 and playtest.
 
 ## 3. Electronics
 
+![Electronics schematic](electronics.svg)
+
 | Input | Part | Connects to |
 |---|---|---|
 All pins are on the Arduino Uno. Pins 2 and 3 are the Uno's two interrupt pins, so the encoder must use them.
