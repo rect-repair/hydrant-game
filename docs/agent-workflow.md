@@ -150,7 +150,7 @@ Snapshot, 2026-12-31. May be out of date: check `git log` and the board.
 
 | Milestone (design.md) | Status |
 |---|---|
-| 1. Consensus test (simulator) | In progress on branch `milestone-1-game`, not merged to `main` yet |
+| 1. Consensus test (simulator) | In progress on branch `milestone-1-game`, merged to `main` |
 | 2. Full session | Not started |
 | 3. Hardware (Arduino Uno input, calibration) | Not started |
 | 4. Kiosk | Pi boot-to-browser done early. "Runs a day unattended, survives power loss" not yet tested |
