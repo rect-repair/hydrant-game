@@ -1,0 +1,38 @@
+name: Hydrant firmware
+on:
+  push:
+    branches: [hardware/uno-starter, main]
+    paths: [firmware/**, .github/workflows/hydrant-build.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [s3, uno]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core update-index
+          if [ "${{ matrix.board }}" = s3 ]; then
+            python3 -m pip install pyserial==3.5
+            idx=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            arduino-cli core update-index --additional-urls "$idx"
+            arduino-cli core install esp32:esp32@2.0.17 --additional-urls "$idx"
+          else
+            arduino-cli core install arduino:avr@1.8.6
+          fi
+          python3 firmware/build.py ${{ matrix.board }} "$GITHUB_SHA" pack/${{ matrix.board }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydrant-${{ matrix.board }}
+          path: pack/*.json
+          if-no-files-found: error
+          retention-days: 14

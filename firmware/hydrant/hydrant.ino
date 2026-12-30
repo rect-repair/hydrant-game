@@ -1,12 +1,22 @@
-// Hydrant game · Arduino Uno R3
+// Hydrant game · Arduino Uno R3 / ESP32-S3
 // 默认使用街机摇杆。换成电位计时，把 true 改为 false，重新上传。
 const bool USE_JOYSTICK = true;
 
 const uint8_t LEFT_PIN = 4;   // 左微动开关 NO，COM 接 GND
 const uint8_t RIGHT_PIN = 5;  // 右微动开关 NO，COM 接 GND
+#if defined(ARDUINO_ARCH_ESP32)
+#if !defined(CONFIG_IDF_TARGET_ESP32S3) || !ARDUINO_USB_CDC_ON_BOOT || !ARDUINO_USB_MODE
+#error "Select ESP32-S3 Dev Module, USB mode Hardware CDC and JTAG, CDC on boot enabled"
+#endif
+// ESP32-S3 uses GPIO numbers and 3.3 V logic only.
+const uint8_t HOSE_PIN = 1;
+const uint8_t VALVE_A = 6;
+const uint8_t VALVE_B = 7;
+#else
 const uint8_t HOSE_PIN = A0;
 const uint8_t VALVE_A = 2;
 const uint8_t VALVE_B = 3;
+#endif
 const uint32_t FRAME_MS = 20;
 
 volatile int32_t valveCount = 0;
@@ -56,6 +66,10 @@ void onValveChange() {
 
 void setup() {
   Serial.begin(115200);
+#if defined(ARDUINO_ARCH_ESP32)
+  Serial0.begin(115200);
+  analogReadResolution(10);
+#endif
   if (USE_JOYSTICK) {
     pinMode(LEFT_PIN, INPUT_PULLUP);
     pinMode(RIGHT_PIN, INPUT_PULLUP);
@@ -65,6 +79,14 @@ void setup() {
   previousAB = readAB();
   attachInterrupt(digitalPinToInterrupt(VALVE_A), onValveChange, CHANGE);
   attachInterrupt(digitalPinToInterrupt(VALVE_B), onValveChange, CHANGE);
+}
+
+void emitSample(Print &output, int angleRaw, int32_t count) {
+  output.print(F("{\"ang\":"));
+  output.print(angleRaw);
+  output.print(F(",\"cnt\":"));
+  output.print(count);
+  output.println('}');
 }
 
 void loop() {
@@ -80,9 +102,10 @@ void loop() {
   const int32_t count = valveCount;
   interrupts();
 
-  Serial.print(F("{\"ang\":"));
-  Serial.print(angleRaw);
-  Serial.print(F(",\"cnt\":"));
-  Serial.print(count);
-  Serial.println('}');
+#if defined(ARDUINO_ARCH_ESP32)
+  emitSample(Serial0, angleRaw, count); // USB-UART bridge
+  if (Serial && Serial.availableForWrite() >= 36) emitSample(Serial, angleRaw, count);
+#else
+  emitSample(Serial, angleRaw, count);
+#endif
 }

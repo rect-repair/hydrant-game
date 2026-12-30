@@ -29,6 +29,7 @@ struct MockSerial {
   template <typename T> void print(T value) { assert(enabled); line << value; }
   void println(char end) { print(end); print('\n'); }
 } Serial;
+using Print = MockSerial;
 
 #include "../hydrant/hydrant.ino"
 
