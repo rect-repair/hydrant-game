@@ -26,7 +26,7 @@ Workshop jobs: drill the box, bore the valve neck to 18, drill the valve wheel f
 - 3 flange bearings KFL001*, 12 bore. 2 flange couplings 12 bore, 44 flange*. 2 jaw couplers D25 L30, 6 x 12
 - 1 floor flange G2 1/2 male, 130*. 1 flanged bronze bush 12 x 18 x 30
 - 1 WDD35D4 5K potentiometer, no stopper*. 1 E38S6G5 encoder, NPN, 5-24 V*. 2 resistors 4.7 k
-- Raspberry Pi 4 Model B, 7 inch DSI display*, Arduino Leonardo with case, USB webcam, USB speaker about 70 x 36
+- Raspberry Pi 4 Model B, 7 inch DSI display*, Arduino Uno with case (we have spares; same footprint as the Leonardo), USB webcam, USB speaker about 70 x 36
 - M6 hex standoffs, female both ends: 6 of 100, 4 of 50, 4 of 15. M4 female standoffs: 4 of 50, 4 of 40
 - 2 rubber tubes 12 inside, 16 outside, 49 long. 4 rubber feet 30 x 10
 - Brackets 25 wide, 3 thick, 5.5 holes: 2 of 30 x 30, 4 of 50 x 50
@@ -34,11 +34,12 @@ Workshop jobs: drill the box, bore the valve neck to 18, drill the valve wheel f
 - M5 socket screws: 4 x10, 6 x12, 4 x16, 6 x20, 3 x25. 9 M5 lock nuts and washers, 7 M5 clip-on nuts (1 spare)
 - M4 socket screws: 8 x16. M4 x 8: 8. M3 x 6 flat head: 6. M2.5 x 5: 4
   (written as count x length, so "10 x12" is ten screws 12 long)
-- Pi 4 supply 5.1 V 3 A USB-C with 1.5 m lead or longer, USB-A to Micro-USB 0.5 m, microSD 32 GB, 4-core and 3-core signal cable 1 m each
+- Pi 4 supply 5.1 V 3 A USB-C with 1.5 m lead or longer, USB-A to USB-B 0.5 m (for the Uno), microSD 32 GB, 4-core and 3-core signal cable 1 m each
 - Rubber grommet and cable clamp for a 16 hole, edge trim, VHB foam tape, cable ties and mounts, thread seal tape, thread locker (metal joints only, never on polycarbonate), foam pipe sleeve and tape
 - Optional: 1 reusable hook-and-loop tie round the rolled hose
 
 ## Movement and wiring
 - Hose arm: -90 deg parked (left), 0 straight out, +30 right. Play uses -30 to +30. Rubber stops at -90 and +30.
+- All sensor pins are on the Arduino Uno, which is powered over USB from the Pi.
 - Potentiometer: pin 1 to 5 V, pin 2 to A0, pin 3 to GND. Set its middle at -30 deg, so it stays 60 deg either side.
 - Encoder: A to pin 2, B to pin 3, each with 4.7 k to 5 V. The wheel turns without an end stop.

@@ -48,8 +48,9 @@ A street arcade hidden in a fake 消火栓 cabinet. The screen asks a question. 
 ### Setup
 
 - **Raspberry Pi 4** runs a local Node server and Chromium in kiosk mode.
-- **Arduino Leonardo** reads the sensors and sends them to the Pi over USB.
+- **Arduino Uno** (we have spares) reads the sensors and sends them to the Pi over one USB cable, which also powers it. No separate Arduino power supply.
 - Node reads the serial port and passes input to the browser by WebSocket. It also stores photos.
+- Open the port by its stable name under `/dev/serial/by-id/`, not `/dev/ttyACM0`, which can change after a replug. An Uno restarts when the port opens, so ignore input for about 2 seconds after connecting.
 - **Frontend:** Vite, TypeScript, plain DOM/Canvas. No game engine. Runs offline.
 
 ### Input
@@ -112,7 +113,7 @@ Simulator: mouse left/right is the hose, scroll wheel is the valve.
 
 1. **Consensus test:** simulator, three placeholder questions, ring fill and drain. *Done when two people can play and disagree on one laptop.*
 2. **Full session:** idle, photo, questions, result, reset.
-3. **Hardware:** Arduino input, calibration screen. *Done when unplugging and reconnecting USB recovers by itself.*
+3. **Hardware:** Arduino Uno input, calibration screen. *Done when unplugging and reconnecting USB recovers by itself.*
 4. **Kiosk:** Pi starts straight into the game. *Done when it runs a day unattended and survives losing power.*
 
 Stop after milestone 1 and playtest.
@@ -128,8 +129,29 @@ Stop after milestone 1 and playtest.
 
 | Input | Part | Connects to |
 |---|---|---|
-| Valve | Incremental encoder, 6 mm shaft, NPN, 5-24 V (E38S6G5 or LPD3806) | A → pin 2, B → pin 3, each with 4.7 kΩ to 5 V |
+All pins are on the Arduino Uno. Pins 2 and 3 are the Uno's two interrupt pins, so the encoder must use them.
+
+| Input | Part | Connects to |
+|---|---|---|
+| Valve | Incremental encoder, 6 mm shaft, NPN, 5-24 V (E38S6G5 or LPD3806) | Red → Uno 5 V, black → GND, A → pin 2, B → pin 3, each with 4.7 kΩ to 5 V |
 | Hose left/right | WDD35D4 5K potentiometer | Pin 1 → 5 V, pin 2 → A0, pin 3 → GND (check with a multimeter) |
+
+### Power: one supply, the Pi's
+
+Everything runs from the Pi 4's own 5.1 V 3 A USB-C supply. The Uno takes power and data through one USB-A to USB-B cable from the Pi, and the sensors take 5 V from the Uno.
+
+| Load | About |
+|---|---|
+| Pi 4 | 0.6-1.0 A |
+| 7 inch DSI display (from the Pi's 5 V pins) | 0.5 A |
+| USB webcam | 0.2 A |
+| USB speaker | 0.1-0.3 A, more when loud |
+| Uno + encoder + potentiometer | 0.15 A |
+| **Total** | **1.6-2.2 A** |
+
+That fits in 3 A, but only with a good supply: use the official one. After an hour of running, `vcgencmd get_throttled` should print `0x0`; anything else means the voltage dipped.
+
+Why not wire the sensors straight to the Pi's GPIO: the Pi has no analog input for the potentiometer, its pins are 3.3 V and would be damaged by 5 V, and a wiring mistake would kill the Pi instead of a spare Uno.
 
 **The load cell is no longer needed.** The game only uses left and right. It could come back later as a "tug to disagree".
 
@@ -141,7 +163,7 @@ Stop after milestone 1 and playtest.
 |---|---|
 | 7 inch DSI display | Behind a window in the top panel |
 | Raspberry Pi 4 Model B | On the back of the display, with a heatsink or small fan. Leave room beside it for the USB and USB-C plugs |
-| Arduino Leonardo | Small case on the screen sheet |
+| Arduino Uno | Small case on the screen sheet (same footprint as the Leonardo it replaces). Leave room for the USB-B plug, which is bulkier than Micro-USB |
 | USB webcam | Behind a small hole in the panel, above the screen, with a visible light |
 | USB speaker | On the screen sheet |
 | Pi 4 power supply (5.1 V, 3 A, USB-C) | Outside the box. Only its USB-C lead comes in |
@@ -168,7 +190,7 @@ The box is metal and the door closes, so add vents low and high. Check the Pi's 
 
 ### Layout inside the box
 
-- **Top:** a removable panel with screen, camera and speaker. Pi and Arduino behind it.
+- **Top:** a removable panel with screen, camera and speaker. Pi and Arduino Uno behind it.
 - **Bottom right:** the size 65 hydrant valve, standing upright, turned by its own black wheel.
 - **Bottom left:** the rolled hose, resting on a plate, with the hose pivot under it.
 - **Under the clear shelf:** encoder and hose sensor, with 100 mm of height.
@@ -223,9 +245,11 @@ Start with 5 m and up to 30°. The software sets the range, so it can change to 
 
 ### The near player gets out of the way
 
-- **Box on the wall:** the hose sags after it leaves the box. With a 10 m hose the arm had to be about 1.6 m up to duck under it, by rough estimate. 5 m should sag less, so test it. In the current layout the arm is at the bottom of the box, so the screen would then be too high to read. Ducking needs the arm at the **top** of the box and the screen below it.
-- **Box on the floor:** the hose passes at ankle height or lower, so it can't be ducked. They'd have to step over it or move aside, and it can catch their feet. Keep it slow, on a clear floor, with people who know it's coming.
-- The game can warn them on screen and by sound before a question that may bring the hose their way.
+The box works on the floor or on the wall with no change to its insides. What changes is where the hose passes the near player when it swings toward the valve.
+
+- **Box on the wall:** the screen is at a readable height, and the hose's pull goes into the wall, so the box can't tip. Near the box, the hose passes at about waist height, too high to step over. The near player stands to the right of the valve or steps back.
+- **Box on the floor:** the screen is low, so the near player crouches to read it. The hose passes at ankle height, so it can catch their feet. Keep it slow, on a clear floor.
+- **Either way:** the game can warn them on screen and by sound before a question that may bring the hose their way. Or the software can keep play to the left of straight-out, so the hose never comes toward the valve. That's a setting, not a structural change.
 
 ### Safety
 
@@ -240,7 +264,7 @@ This is a mockup of the inside, shown in a gallery with its own signage.
 
 - Fix the box in place before pulling the hose hard.
 - Mind fingers between the arm, its stop and the valve while someone swings the hose.
-- Power comes from the Pi 4's own supply outside the box, through one cable hole.
+- Power comes from the Pi 4's own supply outside the box, through one cable hole. Nothing else in the box needs its own power.
 
 ## 5. Build order
 
@@ -260,3 +284,4 @@ This is a mockup of the inside, shown in a gallery with its own signage.
 - What happens to the photos?
 - Which venue, and is its ceiling solid enough for 天地撑?
 - Is the door hinged on the right, as in the photo, and how far does it open?
+- Floor or wall mount?

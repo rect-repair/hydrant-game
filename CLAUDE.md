@@ -13,7 +13,7 @@ Items marked **[proposal]** aren't decided yet: keep them easy to change.
 
 ## Hardware target
 - Raspberry Pi 4 Model B, 7 inch DSI display, USB webcam, USB speaker
-- Arduino Leonardo over USB serial
+- Arduino Uno over USB serial (also powered by that cable; no separate supply)
 - Hose angle: WDD35D4 5K potentiometer on A0
 - Valve: E38S6G5 incremental encoder on pins 2 and 3, endless rotation
 
