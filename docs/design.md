@@ -47,20 +47,24 @@ A street arcade hidden in a fake 消火栓 cabinet. The screen asks a question. 
 
 ### Setup
 
-- **Raspberry Pi 4** runs a local Node server and Chromium in kiosk mode.
+**Principle: simplest thing that works.** No build step, no npm, nothing to download beyond what ships on Raspberry Pi OS.
+
+- **The game is plain HTML, CSS and JavaScript** in `app/`: `index.html`, `game.js`, `style.css`, `questions.js`. No framework, no bundler, no TypeScript. Canvas and DOM only. Runs offline.
+- **On a laptop:** double-click `app/index.html`. Use classic `<script>` tags, not ES modules or `fetch()`, so it works from `file://` with no server.
+- **On the Pi:** Chromium in kiosk mode opens the same files.
 - **Arduino Uno** (we have spares) reads the sensors and sends them to the Pi over one USB cable, which also powers it. No separate Arduino power supply.
-- Node reads the serial port and passes input to the browser by WebSocket. It also stores photos.
-- Open the port by its stable name under `/dev/serial/by-id/`, not `/dev/ttyACM0`, which can change after a replug. An Uno restarts when the port opens, so ignore input for about 2 seconds after connecting.
-- **Frontend:** Vite, TypeScript, plain DOM/Canvas. No game engine. Runs offline.
+- **Reading the Uno: Web Serial first.** Chromium can read the USB serial port directly (`navigator.serial`), so no server is needed. A Chromium policy file pre-allows the Uno, so the kiosk never shows a permission prompt. Try this at milestone 3. If it misbehaves, fall back to a small Python script (Python ships with Pi OS) that reads the port and serves the page.
+- An Uno restarts when the port opens, so ignore input for about 2 seconds after connecting.
 
 ### Input
 
-```ts
-interface HydrantInput {
-  select: number;     // -1 = far left, 0 = centre, 1 = far right (near player's view)
-  turns: number;      // running total of valve turns, clockwise positive
-  connected: boolean;
-}
+```js
+// What the game reads every frame, from the simulator or the Uno
+const input = {
+  select: 0,         // -1 = far left, 0 = centre, 1 = far right (near player's view)
+  turns: 0,          // running total of valve turns, clockwise positive
+  connected: true,
+};
 ```
 
 The game uses only the *change* in `turns`, never its absolute value, because the encoder restarts from zero at power-on.
@@ -87,18 +91,20 @@ Simulator: mouse left/right is the hose, scroll wheel is the valve.
 
 ### Question format
 
-```json
-{
-  "id": "q01",
-  "type": "binary",
-  "text": { "zh": "…", "en": "…" },
-  "left": { "zh": "…", "en": "…" },
-  "right": { "zh": "…", "en": "…" },
-  "turns": 1
-}
-```
+All questions live in `app/questions.js`, so they can be edited without touching the game code. It's a plain list, not a `.json` file, because browsers won't load JSON from `file://`:
 
-`type` is `binary` or `spectrum`. Keep questions in one JSON file so they can be edited without touching code.
+```js
+const QUESTIONS = [
+  {
+    id: "q01",
+    type: "binary",            // or "spectrum"
+    text:  { zh: "…", en: "…" },
+    left:  { zh: "…", en: "…" },
+    right: { zh: "…", en: "…" },
+    turns: 1,
+  },
+];
+```
 
 ### Starting values to tune
 
@@ -120,7 +126,9 @@ Stop after milestone 1 and playtest.
 
 ### Photos
 
-- Use a USB webcam. It works directly in Chromium, unlike the Pi's ribbon-cable cameras, which need extra setup.
+- **Camera: USB webcam or Pi camera module, not decided.**
+  - **USB webcam (simplest):** works directly in Chromium. The game shows a live mirror so players can frame themselves, and nothing needs installing.
+  - **Pi camera module (small, neater to hide):** plugs into the Pi 4's CSI ribbon port, which is separate from the display's DSI port. Chromium can't see it directly, so a small Python helper runs `rpicam-still` and hands the photo to the page. A live mirror is harder, so players would get a countdown instead of seeing themselves. Most modules have no light, so add an LED or a clear on-screen "camera on" sign.
 - Say clearly on screen that a photo is about to be taken and what happens to it. Offer "skip".
 - Never take pictures while idle: a hidden camera in fake safety equipment is a real problem.
 - Delete at reset by default. Saving, printing or displaying photos needs a separate yes.
@@ -129,8 +137,6 @@ Stop after milestone 1 and playtest.
 
 ![Electronics schematic](electronics.svg)
 
-| Input | Part | Connects to |
-|---|---|---|
 All pins are on the Arduino Uno. Pins 2 and 3 are the Uno's two interrupt pins, so the encoder must use them.
 
 | Input | Part | Connects to |
@@ -146,7 +152,7 @@ Everything runs from the Pi 4's own 5.1 V 3 A USB-C supply. The Uno takes power 
 |---|---|
 | Pi 4 | 0.6-1.0 A |
 | 7 inch DSI display (from the Pi's 5 V pins) | 0.5 A |
-| USB webcam | 0.2 A |
+| USB webcam or camera module | 0.2 A or less |
 | USB speaker | 0.1-0.3 A, more when loud |
 | Uno + encoder + potentiometer | 0.15 A |
 | **Total** | **1.6-2.2 A** |
@@ -166,7 +172,7 @@ Why not wire the sensors straight to the Pi's GPIO: the Pi has no analog input f
 | 7 inch DSI display | Behind a window in the top panel |
 | Raspberry Pi 4 Model B | On the back of the display, with a heatsink or small fan. Leave room beside it for the USB and USB-C plugs |
 | Arduino Uno | Small case on the screen sheet (same footprint as the Leonardo it replaces). Leave room for the USB-B plug, which is bulkier than Micro-USB |
-| USB webcam | Behind a small hole in the panel, above the screen, with a visible light |
+| USB webcam or Pi camera module | Behind a small hole in the panel, above the screen, with a visible light. A camera module sits close to the Pi on a short CSI ribbon |
 | USB speaker | On the screen sheet |
 | Pi 4 power supply (5.1 V, 3 A, USB-C) | Outside the box. Only its USB-C lead comes in |
 | Hose sensor cable | Enters through a rubber grommet, with slack and strain relief |

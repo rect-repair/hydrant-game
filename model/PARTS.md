@@ -26,7 +26,7 @@ Workshop jobs: drill the box, bore the valve neck to 18, drill the valve wheel f
 - 3 flange bearings KFL001*, 12 bore. 2 flange couplings 12 bore, 44 flange*. 2 jaw couplers D25 L30, 6 x 12
 - 1 floor flange G2 1/2 male, 130*. 1 flanged bronze bush 12 x 18 x 30
 - 1 WDD35D4 5K potentiometer, no stopper*. 1 E38S6G5 encoder, NPN, 5-24 V*. 2 resistors 4.7 k
-- Raspberry Pi 4 Model B, 7 inch DSI display*, Arduino Uno with case (we have spares; same footprint as the Leonardo), USB webcam, USB speaker about 70 x 36
+- Raspberry Pi 4 Model B, 7 inch DSI display*, Arduino Uno with case (we have spares; same footprint as the Leonardo), USB webcam or Pi camera module with CSI ribbon (not decided), USB speaker about 70 x 36
 - M6 hex standoffs, female both ends: 6 of 100, 4 of 50, 4 of 15. M4 female standoffs: 4 of 50, 4 of 40
 - 2 rubber tubes 12 inside, 16 outside, 49 long. 4 rubber feet 30 x 10
 - Brackets 25 wide, 3 thick, 5.5 holes: 2 of 30 x 30, 4 of 50 x 50

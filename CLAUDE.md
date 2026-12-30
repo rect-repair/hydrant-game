@@ -12,7 +12,8 @@ Build milestone 1 in `docs/design.md`, the laptop simulator, then stop for a pla
 Items marked **[proposal]** aren't decided yet: keep them easy to change.
 
 ## Hardware target
-- Raspberry Pi 4 Model B, 7 inch DSI display, USB webcam, USB speaker
+- Raspberry Pi 4 Model B, 7 inch DSI display, USB webcam or Pi camera module (not decided), USB speaker
+- Software: plain HTML/CSS/JS in `app/`, no build step, no npm. See `docs/design.md` § Setup
 - Arduino Uno over USB serial (also powered by that cable; no separate supply)
 - Hose angle: WDD35D4 5K potentiometer on A0
 - Valve: E38S6G5 incremental encoder on pins 2 and 3, endless rotation
