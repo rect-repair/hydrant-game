@@ -1,5 +1,7 @@
 # 消火栓游戏 · Arduino Uno 硬件测试
 
+> 使用 ESP32-S3 或网页烧录，请先看[调试台说明](../bench/README.md)。以下 5V 接线仅适用于 Uno R3，不能直接接到 S3。
+
 先用电脑和街机摇杆跑通「左、居中、右」。只需上传 [hydrant.ino](../firmware/hydrant/hydrant.ino) 这一个文件。第一步用不到树莓派、电位计或编码器。
 
 ## 01　先试街机摇杆

@@ -1,0 +1,141 @@
+import { ESPLoader, Transport } from 'esptool-js';
+import SparkMD5 from 'spark-md5';
+import {unzipSync} from 'fflate';
+
+export const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+function requireOk(ok,message='固件数据无效，请重新加载') { if(!ok) throw new Error(message); }
+
+export async function importPack(file,board) {
+  requireOk(file.size<4000000,'固件包过大');
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  let data=bytes;
+  if(bytes[0]===80 && bytes[1]===75) {
+    const target=board+'.json';
+    const files=unzipSync(bytes,{filter:e=>e.name===target && e.originalSize<4000000});
+    data=files[target];
+    requireOk(data,'压缩包中没有所选板型的固件');
+  }
+  const pack=JSON.parse(new TextDecoder().decode(data));
+  for(const mode of ['pot','stick']) await check(pack,board,mode);
+  return pack;
+}
+export async function check(pack,board,mode) {
+  requireOk(pack.board===board && /^[0-9a-f]{40}$/.test(pack.revision),'版本或板型不符');
+  const esp=board==='s3';
+  const offsets=esp?[0,0x8000,0xe000,0x10000]:[0];
+  const images=pack.images[mode];
+  requireOk(images.length===offsets.length);
+  return Promise.all(images.map(async (img,i)=>{
+    const data=atob(img.data);
+    requireOk(data.length>0 && img.offset===offsets[i] && img.offset+data.length<=(offsets[i+1]||0x150000));
+    const bytes=Uint8Array.from(data,c=>c.charCodeAt(0));
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    requireOk(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===img.sha256,'固件校验失败');
+    if(esp && (i===0||i===3)) requireOk(bytes[0]===233&&bytes[12]===9&&bytes[13]===0,'固件与 ESP32-S3 不符');
+    if(!esp) parseHex(data);
+    return {address:img.offset,data};
+  }));
+}
+
+export async function writeS3(port,files,progress) {
+  const transport=new Transport(port,false);
+  const loader=new ESPLoader({transport,baudrate:115200,romBaudrate:115200,
+    terminal:{clean(){},write(){},writeLine(){}}});
+  try {
+    progress(1,'识别芯片');
+    await loader.detectChip();
+    requireOk(loader.chip.CHIP_NAME==='ESP32-S3','芯片不是 ESP32-S3，已停止写入');
+    if(loader.chip.postConnect) await loader.chip.postConnect(loader);
+    await loader.runStub();
+    const sizes=files.map(f=>f.data.length), total=sizes.reduce((a,b)=>a+b,0);
+    await loader.writeFlash({
+      fileArray:files,flashMode:'keep',flashSize:'keep',flashFreq:'keep',
+      eraseAll:false,compress:true,
+      calculateMD5Hash:data=>SparkMD5.hashBinary(data),
+      reportProgress(i,written,length) {
+        const n=sizes.slice(0,i).reduce((a,b)=>a+b,0)+sizes[i]*written/length;
+        progress(3+Math.floor(95*n/total),'写入并校验 · '+(i+1)+' / 4');
+      }
+    });
+    try { await loader.after('hard_reset'); } catch { /* native USB may re-enumerate */ }
+  } finally {
+    try { if(transport.reader) transport.reader.releaseLock(); } catch {}
+    try { if(port.readable || port.writable) await transport.disconnect(); } catch {}
+  }
+}
+
+export function parseHex(hex) {
+  const memory=new Uint8Array(32256).fill(255);
+  let end=0,eof=false;
+  for(const line of hex.trim().split(/\r?\n/)) {
+    requireOk(!eof && /^:([\da-f]{2})+$/i.test(line));
+    const row=line.slice(1).match(/../g).map(s=>parseInt(s,16));
+    const [size,hi,lo,type]=row;
+    requireOk(row.length===size+5 && (row.reduce((x,y)=>x+y,0)&255)===0);
+    const addr=hi*256+lo;
+    if(type===1 && size===0 && addr===0){eof=true;continue;}
+    requireOk(type===0 && addr===end && addr+size<=memory.length,'Uno 固件地址超出应用区或不连续');
+    memory.set(row.slice(4,-1),addr);
+    end=addr+size;
+  }
+  requireOk(eof && end>0);
+  return memory.slice(0,Math.ceil(end/128)*128);
+}
+
+// Uno R3 Optiboot, STK500v1. Never chip-erase or write the bootloader.
+export async function writeUno(port,files,progress) {
+  const binary=parseHex(files[0].data);
+  await port.open({baudRate:115200});
+  const reader=port.readable.getReader(),writer=port.writable.getWriter();
+  let buf=[], stopped=false, error;
+  const pump=(async()=>{try {
+    while(!stopped){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(buf.length<8192) buf.push(...value);
+    }
+  } catch(e){error=e;} })();
+  async function command(payload,n=0,timeout=1100) {
+    if(error)throw error;
+    await writer.write(new Uint8Array([...payload,32]));
+    const deadline=performance.now()+timeout;
+    while(buf.length<n+2 && performance.now()<deadline && !error) await wait(3);
+    const result=buf.splice(0,n+2);
+    requireOk(result.length===n+2 && result[0]===20 && result[n+1]===16,'Uno 没有正确应答，请检查端口和板型');
+    return result.slice(1,-1);
+  }
+  try {
+    progress(1,'识别 ATmega328P');
+    await port.setSignals({dataTerminalReady:false,requestToSend:false});
+    await wait(80);
+    await port.setSignals({dataTerminalReady:true,requestToSend:true});
+    await wait(70);
+    let ok=false;
+    for(let i=0;i<8&&!ok;i++){
+      buf=[];
+      try {await command([0x30],0,105);ok=true;}catch{await wait(12);}
+    }
+    requireOk(ok,'未找到 Uno R3 引导程序，请确认端口，重试时轻按 RESET');
+    await command([0x50]);
+    requireOk((await command([0x75],3)).join(',')==='30,149,15','芯片不是 ATmega328P，已停止写入');
+    for(let step=0;step<2;step++) {
+      for(let off=0;off<binary.length;off+=128){
+        const page=binary.subarray(off,off+128);
+        await command([0x55,(off>>1)&255,off>>9]);
+        if(!step)await command([0x64,0,128,70,...page]);
+        else {
+          const read=await command([0x74,0,128,70],128);
+          requireOk(read.every((b,i)=>b===page[i]),'Uno 回读校验失败，请重试');
+        }
+        progress(3+Math.floor(47*(step+(off+128)/binary.length)),step?'回读校验':'写入程序');
+      }
+    }
+    await command([0x51]);
+  } finally {
+    stopped=true;
+    await reader.cancel().catch(()=>{});
+    await pump;
+    reader.releaseLock();writer.releaseLock();
+    await port.close().catch(()=>{});
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>消火栓 · 硬件调试台</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body><header><div class="bar"><span class="logo"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 15h24M12 14a8 8 0 1 1 16 0M17 6V3h6v3M12 15v17m16-17v17M8 34h24M11 20H6v7h5m18-7h5v7h-5"/><circle cx="20" cy="23" r="4"/></svg></span><b>消火栓</b><span class="slash">/</span>硬件调试台<span class="spacer"></span><a href="https://github.com/rect-repair/hydrant-game/tree/hardware/uno-starter" target="_blank" rel="noopener">GitHub</a><button id="guide">接线指南</button></div></header>
+<main>
+<div class="title"><div><div class="micro">HYDRANT &nbsp; / &nbsp; TEST BENCH</div><h1>传感器监测</h1></div><div class="hgroup"><span id="status" role="status">未连接</span><button id="demo">模拟测试</button><button class="black" id="connect">连接串口</button></div></div>
+<section class="panel settings">
+<label>开发板<select id="board"><option value="s3">ESP32-S3</option><option value="uno">Arduino Uno R3</option></select></label>
+<label>方向输入<select id="mode"><option value="stick">街机摇杆</option><option value="pot">电位计</option></select></label>
+<div class="ver"><div>固件版本 <button id="versions">切换</button></div><a id="version" target="_blank" rel="noopener">读取中</a></div>
+<button class="red" id="flash" disabled><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 13V3M5 8l5-5 5 5M3 12v5h14v-5"/></svg>烧录固件</button>
+</section>
+<div id="notice" role="status">首次使用请先烧录固件。已烧录的板子可以直接连接串口。</div><progress hidden id="progress" max="100"></progress>
+<div class="grid">
+<section class="panel sensor"><div class="head"><h2 id="dirTitle">摇杆方向</h2><span class="tag" id="pinDir">IO4 · IO5</span></div>
+<div class="instrument"><svg id="dial" viewBox="0 0 300 170" aria-label="方向指示器">
+<defs>
+<radialGradient id="ball" cx="35%" cy="24%" r="76%"><stop stop-color="#ff846e"/><stop offset=".34" stop-color="#ff482c"/><stop offset=".78" stop-color="#e52510"/><stop offset="1" stop-color="#9b1909"/></radialGradient>
+<linearGradient id="metal"><stop stop-color="#373a41"/><stop offset=".28" stop-color="#aaaeb2"/><stop offset=".48" stop-color="#f9f9fb"/><stop offset="1" stop-color="#48494c"/></linearGradient>
+<linearGradient id="base"><stop stop-color="#252629"/><stop offset=".33" stop-color="#55565a"/><stop offset="1" stop-color="#1b1d1e"/></linearGradient></defs>
+<g id="ticks"></g><ellipse cx="150" cy="152" rx="58" ry="9" fill="#131314" opacity=".11"/>
+<path fill="url(#base)" d="M98 137h104v8a52 12 0 0 1-104 0z"/><ellipse cx="150" cy="137" rx="52" ry="12" fill="#44464a"/><ellipse cx="150" cy="135" rx="39" ry="9" fill="#161719"/>
+<g id="stick"><rect x="143" y="55" width="14" height="82" fill="url(#metal)"/><circle cx="150" cy="65" r="29" fill="url(#ball)"/></g>
+<path fill="url(#base)" d="M119 136q0-10 9-11q0-7 8-8q14-6 28 0q8 1 8 8q9 1 9 11q-31 11-62 0"/>
+<path fill="none" stroke="#16171a" stroke-width="3" d="M128 125q22 7 44 0M136 117q14 5 28 0"/>
+</svg></div>
+<div class="val"><strong id="direction">—</strong><code>ang <b id="ang">—</b></code></div>
+<div class="scale"><i id="marker" hidden></i></div><div class="sub"><span>左</span><span>中</span><span>右</span></div>
+</section>
+<section class="panel sensor"><div class="head"><h2>阀门编码器</h2><span class="tag" id="pinWheel">IO6 · IO7</span></div>
+<div class="instrument"><svg id="valve" viewBox="0 0 300 170" aria-label="阀门旋转指示器">
+<g id="ring"></g><g id="wheel"><g fill="none" stroke-linecap="round">
+<g id="spokes"></g>
+<circle cx="150" cy="88" r="56" stroke="#99220f" stroke-width="17"/>
+<circle cx="150" cy="85" r="56" stroke="#ec3922" stroke-width="16"/>
+<circle cx="150" cy="83" r="59" stroke="#ff6847" stroke-width="2"/>
+<path stroke="#fff" stroke-width="5" d="M150 25v8"/></g>
+<circle cx="150" cy="86" r="18" fill="#b82710"/><circle cx="150" cy="84" r="18" fill="#fa4829"/>
+<path fill="#333438" d="M139 85l6-10h10l6 10-6 10h-10z"/><circle cx="150" cy="85" r="6" fill="#8a8a89"/></g></svg></div>
+<div class="val"><strong id="turns">—</strong><code>cnt <b id="cnt">—</b></code></div>
+<div class="wheelFoot"><span id="calInfo">每圈计数未校准</span><button id="zero">置零</button><button id="cal">校准</button></div></section>
+<section class="panel scope"><div class="head"><h2>实时信号</h2><span class="tag" id="fps">— Hz</span></div>
+<div class="legend"><i></i>方向 <i></i>计数变化</div><canvas id="chart" width="660" height="300"></canvas><div class="sub"><span>−8 s</span><span>−4 s</span><span>现在</span></div>
+<div class="graphFooter"><span id="range">等待数据</span><button id="resetRange">重置范围</button></div></section>
+</div>
+<section class="console"><div class="head"><b>串口监视器</b><span class="baud">115200 baud</span><span class="spacer"></span><button id="pause">暂停</button><button id="clear">清空</button></div><pre id="logs" tabindex="0"></pre></section>
+<footer><span>RECT REPAIR &nbsp; / &nbsp; HYDRANT GAME</span><a download="hydrant-bench.html" href="./offline.html" id="offline">离线版</a><span>数据保留在本机浏览器</span></footer></main>
+<dialog id="modal"><div class="head"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="body"></div><div class="actions"><button id="cancel">关闭</button><button id="accept" class="red">确认</button></div></dialog>
+</body></html>
