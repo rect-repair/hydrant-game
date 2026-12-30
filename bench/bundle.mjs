@@ -7,7 +7,7 @@ const licenses=['esptool-js','pako','spark-md5','fflate','atob-lite','tslib'].ma
 }).join('\n\n');
 write('dist/credits.txt',licenses);
 const get=name=>read('dist/'+name,'utf8');
-const data=Object.fromEntries(['uno','s3'].map(b=>[b,JSON.parse(get(b+'.json'))]));
+const data=Object.fromEntries(['uno','s3','r4'].map(b=>[b,JSON.parse(get(b+'.json'))]));
 const js='window.bundledPacks='+JSON.stringify(data)+';\n'+get('app.js');
 const html=get('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+get('style.css')+'</style>')
   .replace('<script type="module" src="app.js"></script>','')

@@ -31,3 +31,43 @@ await assert.rejects(()=>writeUno(bad,files,()=>{}));
 assert(bad.memory.every(v=>v===0));
 console.log('Uno STK simulation passed, chip mismatch and bad digest rejected')
 
+
+import {writeR4,crc16} from './src/r4.mjs';
+const pack=JSON.parse(readFileSync('dist/r4.json'));
+const lights=await check(pack,'r4','lights');
+for(const mode of ['stick','pot'])await check(pack,'r4',mode);
+assert.equal(crc16(new TextEncoder().encode('123456789')),0x31c3);
+function r4Port(verification){
+  let rx,pending=0,ram,reset=false;
+  const memory=[];
+  const readable=new ReadableStream({start(c){rx=c}});
+  const writable=new WritableStream({write(p){
+    if(pending){ram.push(...p);pending-=p.length;assert(pending>=0);return}
+    const cmd=new TextDecoder().decode(p),off=parseInt(cmd.slice(1,9),16),n=parseInt(cmd.slice(10,18),16);
+    const reply=s=>rx.enqueue(new TextEncoder().encode(s+'\n\r'));
+    switch(cmd[0]){
+      case 'N':return reply('');
+      case 'V':return reply('Arduino Bootloader (SAM-BA extended) 2.0 [Arduino:IKXYZ]');
+      case 'X':return reply('X');
+      case 'S':assert.equal(off,0);pending=n;ram=[];return;
+      case 'Y':
+        if(n){assert.equal(n,2048);assert.equal(n,ram.length);assert.equal(off,memory.length);memory.push(...ram)}
+        return reply('Y');
+      case 'Z':
+        if(verification==='legacy')return;
+        return reply('Z'+(verification==='broken'?0xffff:crc16(memory.slice(off,off+n))).toString(16).toUpperCase().padStart(8,'0')+'#');
+      case 'K':reset=true;return;
+      default:throw Error(cmd);
+    }
+  }});
+  return {readable,writable,memory,get reset(){return reset},getInfo:()=>({usbVendorId:0x2341,usbProductId:0x1002}),async open(){},async close(){}};
+}
+await assert.rejects(()=>writeR4({getInfo:()=>({})},lights,()=>{}),/请核对/);
+await Promise.all(['legacy','crc','broken'].map(async type=>{
+  const port=r4Port(type),op=writeR4(port,lights,()=>{});
+  if(type==='broken'){await assert.rejects(()=>op,/校验失败/);assert(!port.reset);return}
+  assert.equal((await op).verified,type==='crc');
+  assert(port.reset);
+  assert.equal(Buffer.from(port.memory).subarray(0,lights[0].data.length).toString('latin1'),lights[0].data);
+}));
+console.log('UNO R4 WiFi matrix upload, legacy fallback, wrong port and CRC mismatch passed');

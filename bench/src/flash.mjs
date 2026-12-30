@@ -1,3 +1,4 @@
+import {validateR4} from './r4.mjs';
 import { ESPLoader, Transport } from 'esptool-js';
 import SparkMD5 from 'spark-md5';
 import {unzipSync} from 'fflate';
@@ -16,13 +17,15 @@ export async function importPack(file,board) {
     requireOk(data,'压缩包中没有所选板型的固件');
   }
   const pack=JSON.parse(new TextDecoder().decode(data));
-  for(const mode of ['pot','stick']) await check(pack,board,mode);
+  for(const mode of board==='r4'?['lights','pot','stick']:['pot','stick']) await check(pack,board,mode);
   return pack;
 }
 export async function check(pack,board,mode) {
   requireOk(pack.board===board && /^[0-9a-f]{40}$/.test(pack.revision),'版本或板型不符');
   const esp=board==='s3';
-  const offsets=esp?[0,0x8000,0xe000,0x10000]:[0];
+  const r4=board==='r4';
+  if(r4)requireOk(pack.fqbn==='arduino:renesas_uno:unor4wifi','需要 UNO R4 WiFi 固件');
+  const offsets=r4?[0x4000]:esp?[0,0x8000,0xe000,0x10000]:[0];
   const images=pack.images[mode];
   requireOk(images.length===offsets.length);
   return Promise.all(images.map(async (img,i)=>{
@@ -32,7 +35,8 @@ export async function check(pack,board,mode) {
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     requireOk(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===img.sha256,'固件校验失败');
     if(esp && (i===0||i===3)) requireOk(bytes[0]===233&&bytes[12]===9&&bytes[13]===0,'固件与 ESP32-S3 不符');
-    if(!esp) parseHex(data);
+    if(r4)validateR4(bytes);
+    else if(!esp) parseHex(data);
     return {address:img.offset,data};
   }));
 }

@@ -1,7 +1,9 @@
+import {filters,isR4,writeR4} from './r4.mjs';
 import {check, importPack,writeS3,writeUno} from './flash.mjs';
 const $=s=>document.getElementById(s),repo='https://github.com/rect-repair/hydrant-game';
 const board=()=>$('board').value, mode=()=>$('mode').value, esp=()=>board()==='s3', stick=()=>mode()==='stick';
-const label=()=>esp()?'ESP32-S3':'Arduino Uno R3';
+const r4=()=>board()==='r4',lights=()=>r4()&&mode()==='lights';
+const label=()=>r4()?'Arduino UNO R4 WiFi':esp()?'ESP32-S3':'Arduino Uno R3';
 let pack,session=null,sim=false,busy=false,paused=false,logs=[],series=[],times=[],last=null,min=1024,max=-1,offset=0,calStart=null,simTime=0,loadId=0;
 const storeKey=()=> 'hydrant-v1-'+board();
 let calibration={};
@@ -12,7 +14,31 @@ function append(line) {
 function note(s,err=false){$('notice').textContent=s;$('notice').className=err?'error':''}
 function msg(e){return e.name==='NotFoundError'?'已取消选择串口':(e.message||String(e))}
 function status(s,c=''){$('status').textContent=s;$('status').className=c}
+const patterns={H:[0x36C,0x7FE,0x7FE,0x7FE,0x3FC,0x1F8,0x0F0,0x060],h:[0,0x198,0x3FC,0x3FC,0x1F8,0x0F0,0x060,0],S:[0,0x198,0x198,0,0x402,0x204,0x1F8,0],O:Array(8).fill(0)};
+const patternButtons=document.querySelectorAll('[data-pattern]');
+let received=0,simPattern='H',simBig=1;
+function display(code,big,source){
+  const rows=patterns[code==='H'&&!big?'h':code];
+  marks('matrix',96,i=>'<i class="'+((rows[Math.floor(i/12)]>>(11-i%12))&1?'on':'')+'"></i>');
+  const title=source+' · '+({H:'爱心',S:'笑脸',O:'熄灯'})[code];
+  $('lightState').textContent=title;$('matrix').setAttribute('aria-label',title);
+  for(const b of patternButtons)b.setAttribute('aria-pressed',String(b.dataset.pattern===code));
+}
+for(const b of patternButtons)b.onclick=async()=>{
+  const code=b.dataset.pattern;
+  if(sim){simPattern=code;simBig=1;display(code,1,'模拟');return}
+  if(!lights()||!session||!received)return;
+  let w;
+  try{w=session.port.writable.getWriter();await w.write(new TextEncoder().encode(code))}
+  catch(e){note(msg(e),true)}finally{w?.releaseLock()}
+};
+async function choosePort(){
+  const port=await navigator.serial.requestPort(r4()?{filters}:{});
+  if(isR4(port)!==r4())throw Error('所选端口和板型不一致。UNO R4 WiFi 请使用专用选项');
+  return port;
+}
 function controls(){
+  for(const b of patternButtons)b.disabled=busy||!lights()||(!sim&&(!session||!received));
   const active=!!session||sim;
   for(const s of ['board','mode','versions'])$(s).disabled=busy||active;
   $('flash').disabled=busy||active||!pack;
@@ -23,6 +49,11 @@ function controls(){
   $('zero').disabled=$('cal').disabled=busy||!last||(!session&&!sim);
 }
 function config(){
+  $('lightOption').disabled=$('lightOption').hidden=!r4();
+  if(!r4()&&mode()==='lights')$('mode').value='stick';
+  $('lightsPanel').hidden=!lights();$('sensors').hidden=lights();
+  $('heading').textContent=lights()?'点阵测试':'传感器监测';
+  note(lights()?'只需 USB-C 数据线，无需连接 WiFi 或传感器。首次使用请点「烧录固件」，会覆盖板上原程序。':'请选择与实体板一致的固件。已烧录的板子可以直接连接串口。');
   $('pinDir').textContent=esp()?(stick()?'IO4 · IO5':'IO1'):(stick()?'D4 · D5':'A0');
   $('pinWheel').textContent=esp()?'IO6 · IO7':'D2 · D3';
   $('dirTitle').textContent=stick()?'摇杆方向':'水带角度';
@@ -51,9 +82,10 @@ function modal(title,html,action,fn){
 }
 $('cancel').onclick=$('close').onclick=()=>$('modal').close();
 $('guide').onclick=()=>{
+  if(lights())return modal('UNO R4 WiFi · 点阵测试','<p>用 USB-C 数据线直连电脑，关闭其他串口软件。选择「板载点阵」，点「烧录固件」，核对板型并选择对应的串口。</p><p>看到点阵上的爱心一大一小跳动后，点「连接串口」，再点「笑脸」。网页收到板子的回传才会更新图案。</p><p>若未出现端口，请换数据线或 USB 口。超时可快速按两次 RESET 后重试。请勿用 ESP32-S3 模式烧录此板。</p>');
   const pins=esp()?['IO4','IO5','IO1','IO6','IO7','3.3 V']:['D4','D5','A0','D2','D3','5 V'];
   modal(label()+' 接线指南','<p>先只插 USB 数据线。烧录后点击「连接串口」，观察是否每秒收到约 50 行数据。接线前断电。</p>'+
-    (esp()?'<p><b>仅适用于通用 ESP32-S3，GPIO 禁接 5V。</b> 双口开发板优先插 UART，也支持原生 USB。若识别失败，按住 BOOT，点按 RESET / EN，再松开 BOOT，重新选择端口。</p>':'<p>适用于带 Optiboot 的 ATmega328P Uno R3，不适用于 R4。测试时请关闭其他串口程序。</p>')+
+    (esp()?'<p><b>仅适用于通用 ESP32-S3，GPIO 禁接 5V。</b> 双口开发板优先插 UART，也支持原生 USB。若识别失败，按住 BOOT，点按 RESET / EN，再松开 BOOT，重新选择端口。</p>':r4()?'<p>请使用 UNO R4 WiFi 自带的 USB-C 接口。摇杆与电位计测试会替换点阵程序。</p>':'<p>适用于带 Optiboot 的 ATmega328P Uno R3，不适用于 R4。测试时请关闭其他串口程序。</p>')+
     '<table><tr><td>左开关 NO / 右开关 NO</td><td>'+pins[0]+' / '+pins[1]+'</td></tr><tr><td>开关 COM</td><td>GND</td></tr><tr><td>无源电位计中间滑动端</td><td>'+pins[2]+'</td></tr><tr><td>电位计固定端</td><td>'+pins[5]+' / GND</td></tr><tr><td>编码器 A / B</td><td>'+pins[3]+' / '+pins[4]+'</td></tr></table>'+
     '<p>开关用常开干触点。摇杆版和电位计版需分别烧录，切换选项仅改变显示和待刷固件。编码器先核对型号与输出电压。'+(esp()?'仅使用 3.3 V 兼容信号，禁止照搬 Uno 的 5V 上拉。':'确认是 NPN 开集电极后再按电路图接上拉电阻。')+'</p>')
 };
@@ -71,25 +103,28 @@ function serialOK(){
 }
 $('flash').onclick=()=>{
   if(!serialOK())return;
-  modal('确认烧录 · '+label(),'<p>'+ (stick()?'街机摇杆':'电位计')+' + 编码器　/　'+pack.revision.slice(0,7)+'</p><p><b>将覆盖板上的原程序。'+(esp()?'也会改写引导程序和分区表，原数据可能丢失。':'')+'</b> 确认已备份，断开执行器，写入过程中不要拔线。</p><p>'+(esp()?'仅适用于 ≥ 4 MB、支持 DIO 的通用 ESP32-S3 测试板。请勿用于 OPI Flash、启用安全启动或闪存加密的设备。':'仅适用于 Arduino Uno R3，ATmega328P + Optiboot。')+'</p><label class="check"><input type="checkbox" id="ack">我已核对板型，允许覆盖原程序</label>','选择串口并烧录',()=>{if($('ack').checked){$('modal').close();flash()}});
+  modal('确认烧录 · '+label(),'<p>'+ (lights()?'板载点阵 · 跳动爱心':(stick()?'街机摇杆':'电位计')+' + 编码器')+'　/　'+pack.revision.slice(0,7)+'</p><p><b>将覆盖板上的原程序。'+(esp()?'也会改写引导程序和分区表，原数据可能丢失。':'')+'</b> 确认已备份，断开执行器，写入过程中不要拔线。</p><p>'+(esp()?'仅适用于 ≥ 4 MB、支持 DIO 的通用 ESP32-S3 测试板。请勿用于 OPI Flash、启用安全启动或闪存加密的设备。':r4()?'仅适用于 Arduino UNO R4 WiFi。通过 USB 写入 RA4M1 主控。':'仅适用于 Arduino Uno R3，ATmega328P + Optiboot。')+'</p><label class="check"><input type="checkbox" id="ack">我已核对板型，允许覆盖原程序</label>','选择串口并烧录',()=>{if($('ack').checked){$('modal').close();flash()}});
   $('accept').disabled=true;$('ack').onchange=()=>$('accept').disabled=!$('ack').checked;
 };
 async function flash(){
   busy=true;controls();
   const guard=e=>{e.preventDefault();e.returnValue=''};
   try{
-    const port=await navigator.serial.requestPort();
+    const port=await choosePort();
     window.addEventListener('beforeunload',guard);
     const files=await check(pack,board(),mode());
     status('烧录中','sim');
     $('progress').hidden=false;
-    await (esp()?writeS3:writeUno)(port,files,(n,s)=>{$('progress').value=n;note(s+'　'+n+'% · 请勿拔线')});
-    append('固件写入并校验成功 · '+label()+' '+pack.revision.slice(0,7));
-    note('烧录并校验成功。请点按 RESET / EN，然后「连接串口」查看数据。');
+    const outcome=await (r4()?writeR4:esp()?writeS3:writeUno)(port,files,(n,s)=>{$('progress').value=n;note(s+'　'+n+'% · 请勿拔线')});
+    const result=outcome?.verified===false?'写入结束，当前引导程序未提供回读校验':'烧录并校验成功';
+    append(result+' · '+label()+' '+pack.revision.slice(0,7));
+    note(result+(lights()?'。看到板上爱心跳动后，点「连接串口」试试笑脸。':'。请点按 RESET / EN，然后「连接串口」查看数据。'));
   }catch(e){note(msg(e)+(e.name==='NotFoundError'?'':'。关闭其他串口软件，按「接线指南」检查后重试。'),true);append(msg(e))}
   finally{window.removeEventListener('beforeunload',guard);busy=false;$('progress').hidden=true;status('未连接');controls()}
 }
 function reset(){
+  received=0;simPattern='H';simBig=1;
+  if(lights())display('H',1,sim?'模拟':session?'等待回传':'预览');
   last=null;times=[];series=[];min=1024;max=-1;offset=0;calStart=null;
   $('ang').textContent=$('cnt').textContent=$('direction').textContent=$('turns').textContent='—';
   $('marker').hidden=true;$('stick').style.transform=$('wheel').style.transform='none';
@@ -100,6 +135,13 @@ function reset(){
 function sample(line){
   append(line);
   let d;try{d=JSON.parse(line)}catch{return}
+  if(lights()){
+    if(!['H','S','O'].includes(d?.matrix)||![0,1].includes(d.big))return;
+    const first=!received;received=performance.now();
+    display(d.matrix,d.big,sim?'模拟':'板上回传');
+    if(first&&!sim){status('接收中','live');note('已收到点阵程序的回传。点击下方按钮切换图案。');controls()}
+    return;
+  }
   if(!d||!Number.isInteger(d.ang)||d.ang<0||d.ang>1023||!Number.isSafeInteger(d.cnt))return;
   const now=performance.now(),diff=last?d.cnt-last.cnt:0;
   times.push(now);series.push({t:now,a:d.ang,v:diff});
@@ -109,6 +151,9 @@ function sample(line){
 }
 function render(){
   const now=performance.now();
+  if(lights()&&session&&received&&now-received>2200){
+    received=0;status('数据中断','sim');$('lightState').textContent='回传中断 · 上次画面';controls()
+  }
   times=times.filter(t=>t>now-1000);series=series.filter(p=>p.t>now-8000);
   if(last){
     const {ang,cnt}=last;
@@ -144,9 +189,9 @@ async function monitor(){
   if(!serialOK())return;
   busy=true;controls();let port,reader;
   try{
-    port=await navigator.serial.requestPort();
+    port=await choosePort();
     await port.open({baudRate:115200});
-    reader=port.readable.getReader();session={reader,stop:false};
+    reader=port.readable.getReader();session={port,reader,stop:false};
     busy=false;logs=[];paused=false;$('pause').textContent='暂停';reset();status('等待数据','sim');note('串口已打开。若没有数据，请按 RESET / EN 或确认已烧录所选固件。');
     const decoder=new TextDecoder();let buf='';
     while(!session.stop){
@@ -164,12 +209,17 @@ async function monitor(){
 $('connect').onclick=monitor;
 $('demo').onclick=()=>{
   sim=!sim;simTime=0;logs=[];paused=false;$('pause').textContent='暂停';reset();status(sim?'模拟中':'未连接',sim?'sim':'');
+  if(lights()){note(sim?'正在模拟点阵，未连接实体板。退出模拟后可以烧录。':'已退出模拟。请烧录固件或连接串口。');return}
   note(sim?'模拟数据 · 未连接实体板。按住键盘左右方向键可控制摇杆，松手恢复自动演示。':'已退出模拟。首次使用请先烧录固件。')
 };
 let key=0;
 window.addEventListener('keydown',e=>{if(sim&&['ArrowLeft','ArrowRight'].includes(e.key)&&!$('modal').open){e.preventDefault();key=e.key==='ArrowLeft'?-1:1}});
 window.addEventListener('keyup',()=>key=0);window.addEventListener('blur',()=>key=0);
 setInterval(()=>{if(!sim)return;simTime+=.02;
+  if(lights()){
+    if(simTime>=.45){simTime=0;if(simPattern==='H')simBig=1-simBig;sample(JSON.stringify({matrix:simPattern,big:simBig}))}
+    return;
+  }
   const x=key||Math.sin(simTime*1.7);
   const ang=stick()?(x<-.48?0:x>.48?1023:512):Math.round(511.5*(1+x));
   sample(JSON.stringify({ang,cnt:Math.round(430*Math.sin(simTime*1.15))}))
@@ -201,5 +251,6 @@ function marks(id,count,make){$(id).innerHTML=Array.from({length:count},(_,i)=>m
 marks('ticks',25,i=>'<path d="M150 16v'+(i%6?6:13)+'" stroke="'+(i%12?'#b1b5b8':'#df351c')+'" stroke-width="2" transform="rotate('+(i-12)*4+' 150 135)"/>');
 marks('ring',60,i=>'<path d="M150 8v'+(i%5?4:9)+'" stroke="#aeb1b4" stroke-width="1.5" transform="rotate('+i*6+' 150 85)"/>');
 marks('spokes',5,i=>'<g transform="rotate('+i*72+' 150 85)"><path d="M150 88L150 33" stroke="#a92615" stroke-width="15"/><path d="M150 85L150 30" stroke="#f04829" stroke-width="12"/></g>');
-$('board').onchange=$('mode').onchange=()=>{config();note('已切换待烧录配置。请选择与实体板一致的固件。')};
+$('board').onchange=()=>{if(r4())$('mode').value='lights';config()};
+$('mode').onchange=config;
 config();append('就绪 · 连接设备或点击「模拟测试」');render();setInterval(render,70);
