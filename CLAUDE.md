@@ -6,6 +6,7 @@ A two-player gallery piece inside a fire hydrant box. The screen asks a question
 1. `docs/design.md`: the game, software brief, serial format, sensor conversion and milestones.
 2. `model/PARTS.md`: made parts, bought parts, movement range and wiring.
 3. `model/pictures/mechanism.png` and `model/pictures/section.png`: labelled views of the mechanism.
+4. `docs/agent-workflow.md`: how to work here: coordination, testing, the Pi kiosk and deploy, current status.
 
 ## Start here
 Build milestone 1 in `docs/design.md`, the laptop simulator, then stop for a playtest. It needs no hardware.
