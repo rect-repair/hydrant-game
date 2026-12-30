@@ -73,13 +73,15 @@ Simulator: mouse left/right is the hose, scroll wheel is the valve.
 
 ### Serial messages
 
-115200 baud, about 50 per second:
+See the [USB serial protocol / 下位机串口协议](serial-protocol.md) for framing, joystick and potentiometer modes, signed encoder calibration, reconnect handling and the separate R4 matrix test.
+
+The sensor sketch sends one JSON object per line at 115200 baud, about 50 times per second.
 
 ```json
 {"ang":512,"cnt":1840}
 ```
 
-`ang` is the raw 0-1023 reading. `cnt` is the raw encoder count. Convert both on the Pi, using saved calibration (left, centre, right, counts per turn), so the Arduino never needs reflashing on site.
+`ang` is a raw 0–1023 reading in potentiometer mode. The joystick build sends 0, 512 or 1023 for left, centre or right. Configure the matching mode on the Pi, since the message does not identify it. Skip the stored-hose check for the joystick. `cnt` is the signed cumulative encoder count. Use the first sample after connecting as a baseline and convert subsequent differences using the signed count per clockwise turn.
 
 ### Converting the hose sensor to an angle
 
