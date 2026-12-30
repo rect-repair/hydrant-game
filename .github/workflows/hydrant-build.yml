@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [s3, uno]
+        board: [s3, uno, r4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +26,8 @@ jobs:
             idx=https://espressif.github.io/arduino-esp32/package_esp32_index.json
             arduino-cli core update-index --additional-urls "$idx"
             arduino-cli core install esp32:esp32@2.0.17 --additional-urls "$idx"
+          elif [ "${{ matrix.board }}" = r4 ]; then
+            arduino-cli core install arduino:renesas_uno@1.6.0
           else
             arduino-cli core install arduino:avr@1.8.6
           fi
