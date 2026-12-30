@@ -1,0 +1,11 @@
+partdown 3
+part "Small speaker" {
+  material "ABS"
+  mass 60 g
+  color "#3a4046"
+  bought
+  designation "USB speaker, about 70 x 36 mm"
+  sketch view on xy { body = rect(70 mm, 36 mm, corner: 6 mm) }
+  body = extrude(view, 22 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

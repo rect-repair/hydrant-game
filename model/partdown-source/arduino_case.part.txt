@@ -1,0 +1,13 @@
+partdown 3
+part "Arduino Leonardo in its case" {
+  material "ABS"
+  mass 70 g
+  color "#1f6f78"
+  bought
+  designation "Arduino Leonardo with vented case"
+  sketch plan on xy { body = rect(80 mm, 60 mm, corner: 4 mm) }
+  body = extrude(plan, 26 mm)
+  sketch vents_plan on body.top { vents = repeat(slot(from: [0, -18 mm], to: [0, 18 mm], width: 3 mm), at: row(from: [-24 mm, 0], to: [24 mm, 0], count: 7)) }
+  vents = cut(vents_plan, depth: 3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

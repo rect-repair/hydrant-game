@@ -1,0 +1,12 @@
+partdown 3
+part "M4 standoff" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "M4 x {length:mm} female hex standoff"
+  param length = 40 mm in 20..60 mm "Length"
+  sketch plan on xy { outline = ngon(6, across: 7 mm) }
+  post = extrude(plan, length)
+  ends = hole(post.top, at: [0, 0], thread: "M4")
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

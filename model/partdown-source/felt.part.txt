@@ -1,0 +1,11 @@
+partdown 3
+part "Felt drag washer" {
+  material "Wool felt" (density: 300 kg/m3)
+  color "#7d8288"
+  made by cut
+  or made by stamp
+  // Gives the wheel a heavy, slow feel; press harder for more drag
+  sketch plan on xy { ring = circle(d: 28 mm) - circle(d: 12.5 mm) }
+  ring = extrude(plan, 4 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

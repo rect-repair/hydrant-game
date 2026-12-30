@@ -1,0 +1,46 @@
+partdown 3
+part "Shelf" {
+  material "Clear polycarbonate" (density: 1200 kg/m3, modulus: 2.3 GPa, yield: 60 MPa)
+  color "#cfe6ea"
+  // why: polycarbonate, not acrylic. It bends before it cracks, and people lean on this and pull on it
+  made by cnc_router
+  or made by waterjet
+  or made by laser, warning "Laser-cut polycarbonate goes brown at the edges"
+  param t = 10 mm in 8..12 mm "Sheet thickness"
+  // One flat clear sheet carries the valve and the hose arm. Every hole is plain, so the cutting service can do them all
+  // why: 390 wide, so it goes in through the 400 wide door opening
+  sketch plan on xy { outline = polygon([[-195 mm, -174 mm], [195 mm, -174 mm], [195 mm, -12 mm], [42 mm, -12 mm], [42 mm, -46 mm], [-10 mm, -46 mm], [-10 mm, -12 mm], [-195 mm, -12 mm]], corner: 4 mm) }
+  sheet = extrude(plan, t)
+  // The six standoffs that hold it up
+  post_holes = hole(sheet.top, at: [[-183 mm, -160 mm], [15 mm, -160 mm], [183 mm, -160 mm], [-183 mm, -24 mm], [64 mm, -24 mm], [183 mm, -24 mm]], d: 6.6 mm)
+  // Hose arm: shaft, its two bearings (one above and one below this sheet, on the same two bolts), and the four posts of the plate above
+  let px = -60 mm
+  let py = -100 mm
+  arm_shaft = hole(sheet.top, at: [px, py], d: 16 mm)
+  arm_bearing = hole(sheet.top, at: [[px - 24 mm, py], [px + 24 mm, py]], d: 6.6 mm)
+  // why: two of these are also the arm's stops: 30 deg to the right, and straight left, where it parks when the hose is rolled up
+  plate_posts = hole(sheet.top, at: [[-115.1 mm, -77 mm], [-12.6 mm, -136.1 mm], [-175 mm, -36 mm], [-20 mm, -38 mm]], d: 6.6 mm)
+  // Valve: shaft, bearing and threaded flange
+  let vx = 120 mm
+  let vy = -108 mm
+  valve_shaft = hole(sheet.top, at: [vx, vy], d: 16 mm)
+  valve_bearing = hole(sheet.top, at: [[vx - 24 mm, vy], [vx + 24 mm, vy]], d: 6.6 mm)
+  flange_holes = hole(sheet.top, at: ring(center: [vx, vy], d: 114 mm, count: 4, start: 45 deg), d: 6.6 mm)
+  // The two sensors hang under the shelf on these
+  arm_sensor = hole(sheet.top, at: grid(center: [px, py], count: [2, 2], step: [40 mm, 40 mm]), d: 4.5 mm)
+  valve_sensor = hole(sheet.top, at: grid(center: [vx, vy], count: [2, 2], step: [40 mm, 40 mm]), d: 4.5 mm)
+  // Brackets for the clear cover in front
+  cover_holes = hole(sheet.top, at: [[-150 mm, -150 mm], [55 mm, -150 mm]], d: 5.5 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame posts_top = axis(post_holes, at: sheet.top)
+  frame arm_bolts = axis(arm_bearing, at: sheet.top)
+  frame valve_bolts = axis(valve_bearing, at: sheet.top)
+  frame arm_sensor_top = axis(arm_sensor, at: sheet.top)
+  frame valve_sensor_top = axis(valve_sensor, at: sheet.top)
+  frame arm_sensor_under = axis(arm_sensor, at: sheet.bottom)
+  frame valve_sensor_under = axis(valve_sensor, at: sheet.bottom)
+  frame plate_posts_top = axis(plate_posts, at: sheet.top)
+  frame plate_posts_under = axis(plate_posts, at: sheet.bottom)
+  frame cover_top = axis(cover_holes, at: sheet.top)
+  frame cover_under = axis(cover_holes, at: sheet.bottom)
+}

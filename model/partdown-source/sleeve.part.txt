@@ -1,0 +1,11 @@
+partdown 3
+part "Rubber sleeve" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#3f4448"
+  bought
+  designation "Rubber tube, 12 mm inside, 16 mm outside, 49 mm long"
+  sketch plan on xy { ring = circle(d: 16 mm) - circle(d: 12 mm) }
+  // Softens the arm's knock against the post
+  sleeve = extrude(plan, 49 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

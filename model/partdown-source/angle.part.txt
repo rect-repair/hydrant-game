@@ -1,0 +1,19 @@
+partdown 3
+part "Corner bracket" {
+  // rough: hole places vary by maker; measure yours before ordering the sheets
+  material "1018 steel"
+  color "#d5d9dc"
+  bought
+  designation "Galvanised 90 degree bracket {leg:mm} x {leg:mm} x 25 mm, 3 mm thick, 5.5 mm holes"
+  param leg = 30 mm in 25..60 mm "Leg length"
+  let far = leg * 0.8
+  sketch side_view on yz(-12.5 mm) { ell = polygon([[0, 0], [leg, 0], [leg, 3 mm], [3 mm, 3 mm], [3 mm, leg], [0, leg]]) }
+  ell = extrude(side_view, 25 mm)
+  flat_hole = hole(ell.bottom, at: [0, -far], d: 5.5 mm, depth: 4 mm)
+  tall_hole = hole(ell.front, at: [0, far], d: 5.5 mm, depth: 4 mm)
+  // The hole in the flat leg, seen from its outside, and the outer face of the tall leg
+  frame flat = place(origin: [0, far, 0], z: [0, 0, 1])
+  frame flat_down = place(origin: [0, far, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame face = place(origin: [0, 0, leg / 2], z: [0, -1, 0], x: [1, 0, 0])
+  frame tall = place(origin: [0, 0, far], z: [0, -1, 0], x: [1, 0, 0])
+}

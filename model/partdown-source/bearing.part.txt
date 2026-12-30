@@ -1,0 +1,19 @@
+partdown 3
+part "Flange bearing KFL001" {
+  // rough: outline only, from typical catalog sizes
+  material "Zinc alloy" (density: 6600 kg/m3)
+  mass 90 g
+  color "#b9bfc4"
+  bought
+  designation "KFL001, 12 mm bore"
+  sketch plan on xy { flange = slot(from: [0, 0], to: [24 mm, 0], width: 38 mm, end_width: 15 mm) + slot(from: [0, 0], to: [-24 mm, 0], width: 38 mm, end_width: 15 mm) }
+  flange = extrude(plan, 6 mm)
+  sketch house_plan on flange.top { house = circle(d: 34 mm) }
+  house = extrude(house_plan, 6 mm)
+  sketch ring_plan on house.top { ring = circle(d: 19 mm) }
+  inner_ring = extrude(ring_plan, 4 mm)
+  bore = hole(inner_ring.top, at: [0, 0], d: 12 mm)
+  bolts = hole(flange.top.near([24 mm, 0, 6 mm]), at: [[-24 mm, 0], [24 mm, 0]], d: 7 mm)
+  color inner_ring "#e3e6e8"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

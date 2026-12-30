@@ -1,0 +1,22 @@
+partdown 3
+part "Hose plate" {
+  material "Clear polycarbonate" (density: 1200 kg/m3, modulus: 2.3 GPa, yield: 60 MPa)
+  color "#cfe6ea"
+  // why: polycarbonate, not acrylic. It bends before it cracks, and it sits right under the hose
+  made by cnc_router
+  or made by waterjet
+  or made by laser, warning "Laser-cut polycarbonate goes brown at the edges"
+  param t = 5 mm in 4..8 mm "Sheet thickness"
+  // The rolled hose rests on this clear sheet, over the arm. It holds nothing else
+  // why: the back right corner is cut away for the cables
+  sketch plan on xy { outline = rect(205 mm, 160 mm, center: [-94.5 mm, -88 mm], corner: 8 mm) - rect(20 mm, 30 mm, center: [10 mm, -20 mm]) }
+  sheet = extrude(plan, t)
+  // Three of the four posts are screwed on. The fourth stands right under the roll, so it has no screw to rub the hose
+  plate_posts = hole(sheet.top, at: [[-12.6 mm, -136.1 mm], [-175 mm, -36 mm], [-20 mm, -38 mm]], d: 6.6 mm)
+  // Four low posts: one on each side, so the roll can't roll away, and two in front, so it can't slide out by itself. Lift it 1.5 cm to take it out
+  keepers = hole(sheet.top, at: [[-176.5 mm, -66 mm], [-53.5 mm, -66 mm], [-135 mm, -158 mm], [-87 mm, -158 mm]], d: 6.6 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame posts_top = axis(plate_posts, at: sheet.top)
+  frame keepers_top = axis(keepers, at: sheet.top)
+  frame keepers_under = axis(keepers, at: sheet.bottom)
+}

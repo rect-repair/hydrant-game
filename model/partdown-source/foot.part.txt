@@ -1,0 +1,11 @@
+partdown 3
+part "Rubber foot" {
+  material "Rubber" (density: 1200 kg/m3)
+  color "#3f4448"
+  bought
+  designation "Stick-on rubber foot, 30 x 10 mm"
+  // Lifts the box so the bolt heads under its floor clear the ground
+  sketch plan on xy { pad = circle(d: 30 mm) }
+  pad = extrude(plan, 10 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

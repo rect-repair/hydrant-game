@@ -1,0 +1,40 @@
+partdown 3
+part "Hydrant box" {
+  // rough: sizes are from the shop listing; the sheet thickness and frame are guesses
+  material "1018 steel"
+  mass 8 kg
+  color "#d3201f"
+  bought
+  designation "消火栓箱 650 x 450 x 220 mm"
+  param wide = 450 mm "Outside width"
+  param tall = 650 mm "Outside height"
+  param deep = 220 mm "Outside depth"
+  let sheet = 1.2 mm
+  let rim = 25 mm
+
+  sketch front_view on xz { outline = rect(wide, tall, center: [0, tall / 2]) }
+  body = extrude(front_view, deep)
+  hollow = shell(open: body.front, wall: sheet)
+  // The steel frame that the door closes into
+  sketch frame_view on xz(deep - 20 mm) { ring = rect(wide, tall, center: [0, tall / 2]) - rect(wide - 2 * rim, tall - 2 * rim, center: [0, tall / 2]) }
+  rim_frame = extrude(frame_view, 20 mm)
+  color rim_frame "#c3c8cc"
+  // Six bolts go up through the floor into the shelf's standoffs
+  floor_bolts = hole(body.bottom, at: [[-183 mm, 160 mm], [15 mm, 160 mm], [183 mm, 160 mm], [-183 mm, 24 mm], [64 mm, 24 mm], [183 mm, 24 mm]], d: 6.6 mm, depth: 6 mm)
+  // Warm air leaves high and cool air enters low
+  high_vents = hole(body.back, at: grid(center: [0, 612 mm], count: [16, 3], step: [16 mm, 11 mm]), d: 6 mm, depth: 6 mm)
+  low_vents = hole(body.back, at: grid(center: [-110 mm, 42 mm], count: [9, 3], step: [14 mm, 11 mm]), d: 6 mm, depth: 6 mm)
+  // One hole with a rubber grommet, for the Raspberry Pi 4's USB-C lead
+  cable_hole = hole(body.back, at: [114 mm, 34 mm], d: 16 mm, depth: 6 mm)
+  // Brackets that the clear screen sheet hangs from
+  roof_bolts = hole(body.top, at: [[-120 mm, -145 mm], [120 mm, -145 mm]], d: 5.5 mm, depth: 6 mm)
+  left_bolts = hole(body.left, at: [145 mm, 420 mm], d: 5.5 mm, depth: 6 mm)
+  right_bolts = hole(body.right, at: [-145 mm, 420 mm], d: 5.5 mm, depth: 6 mm)
+  frame seat = place(body.bottom, at: [0, 0])
+  frame floor_under = axis(floor_bolts, at: body.bottom)
+  frame roof_out = axis(roof_bolts, at: body.top)
+  frame left_out = axis(left_bolts, at: body.left)
+  frame right_out = axis(right_bolts, at: body.right)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame hinge = place(origin: [199 mm, -deep - 2 mm, tall / 2], z: [0, 0, 1])
+}

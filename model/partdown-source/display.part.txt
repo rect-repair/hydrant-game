@@ -1,0 +1,28 @@
+partdown 3
+part "7 inch DSI display" {
+  // rough: outline of a common 7 inch DSI panel; measure yours
+  material "Glass and board" (density: 1800 kg/m3)
+  mass 280 g
+  color "#24282c"
+  bought
+  designation "7 inch DSI display (owned)"
+  sketch view on xy { glass = rect(194 mm, 110 mm, corner: 4 mm) }
+  glass = extrude(view, 6 mm, down: true)
+  sketch board_view on xy(-6 mm) { board = rect(166 mm, 100 mm) }
+  board = extrude(board_view, 8 mm, down: true)
+  sketch lit_view on glass.top { lit = rect(154 mm, 86 mm) }
+  lit = extrude(lit_view, 0.3 mm)
+  color lit "#1f6f78"
+  // The game's marker and its ring, drawn as a picture
+  sketch ring_view on lit.top { ring = circle(d: 40 mm, center: [-34 mm, -6 mm]) - circle(d: 32 mm, center: [-34 mm, -6 mm]) + circle(d: 12 mm, center: [-34 mm, -6 mm]) }
+  ring = extrude(ring_view, 0.2 mm)
+  color ring "#ffd166"
+  sketch line_view on lit.top { line = rect(1.5 mm, 50 mm, center: [0, -6 mm]) + rect(110 mm, 4 mm, center: [0, 32 mm], corner: 1.5 mm) }
+  line = extrude(line_view, 0.2 mm)
+  color line "#f4f1ea"
+  // Threaded posts that carry the Pi
+  sketch post_view on xy(-14 mm) { posts = repeat(circle(d: 5 mm), at: grid(center: [0, 0], count: [2, 2], step: [58 mm, 49 mm])) }
+  posts = extrude(post_view, 6 mm, down: true)
+  frame front = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame pi_seat = place(origin: [0, 0, -20 mm], z: [0, 0, 1])
+}

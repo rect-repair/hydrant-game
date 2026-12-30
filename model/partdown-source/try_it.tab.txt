@@ -1,0 +1,794 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.163",
+ "physics": 8,
+ "result": "simulated",
+ "place": "warehouse",
+ "about": "The rolled 5 m hose comes out and really turns the arm. The questions are placeholders.",
+ "design": {
+  "fixed": true,
+  "finish": {
+   "shelf": "glass",
+   "hose_plate": "glass",
+   "cover": "glass",
+   "screen_sheet": "glass"
+  }
+ },
+ "joints": {
+  "door_swing": {
+   "friction": "3 N·m"
+  },
+  "hose_swing": {
+   "damping": "0.002 N·m·s/deg",
+   "sound": "plain"
+  },
+  "valve_turn": {
+   "friction": "0.3 N·m",
+   "sound": "plain"
+  }
+ },
+ "props": {
+  "question": {
+   "on": "display",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "shapes": [
+    {
+     "box": [
+      "150 mm",
+      "26 mm",
+      "0.6 mm"
+     ],
+     "at": [
+      "0 mm",
+      "28 mm",
+      "1.5 mm"
+     ],
+     "color": "#10202a",
+     "finish": "glow",
+     "text": "Tea or coffee?",
+     "ink": "#ffffff",
+     "ghost": true
+    },
+    {
+     "box": [
+      "74 mm",
+      "54 mm",
+      "0.6 mm"
+     ],
+     "at": [
+      "-38 mm",
+      "-14 mm",
+      "1.5 mm"
+     ],
+     "color": "#2f7f86",
+     "finish": "glow",
+     "text": "Tea",
+     "ink": "#ffffff",
+     "ghost": true
+    },
+    {
+     "box": [
+      "74 mm",
+      "54 mm",
+      "0.6 mm"
+     ],
+     "at": [
+      "38 mm",
+      "-14 mm",
+      "1.5 mm"
+     ],
+     "color": "#a35a2a",
+     "finish": "glow",
+     "text": "Coffee",
+     "ink": "#ffffff",
+     "ghost": true
+    }
+   ]
+  },
+  "marker": {
+   "on": "display",
+   "at": [
+    0,
+    "-34 mm",
+    "3 mm"
+   ],
+   "shapes": [
+    {
+     "ball": "9 mm",
+     "color": "#ffffff",
+     "finish": "glow",
+     "ghost": true
+    }
+   ]
+  },
+  "locked": {
+   "on": "display",
+   "at": [
+    0,
+    0,
+    "4 mm"
+   ],
+   "opacity": 0,
+   "shapes": [
+    {
+     "box": [
+      "152 mm",
+      "84 mm",
+      "0.6 mm"
+     ],
+     "at": [
+      "0 mm",
+      "0 mm",
+      "0 mm"
+     ],
+     "color": "#2ea043",
+     "finish": "glow",
+     "text": "Agreed: coffee!",
+     "ink": "#ffffff",
+     "ghost": true
+    }
+   ]
+  },
+  "tip": {
+   "on": "top_plate",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "opacity": 0,
+   "shapes": [
+    {
+     "box": [
+      "102 mm",
+      "150 mm",
+      "4 mm"
+     ],
+     "at": [
+      0,
+      "-84 mm",
+      "-2 mm"
+     ],
+     "color": "#ece7d8",
+     "ghost": true
+    }
+   ]
+  },
+  "bend_near": {
+   "at": [
+    "-60 mm",
+    "-330 mm",
+    "150 mm"
+   ],
+   "mass": "300 g",
+   "shapes": [
+    {
+     "ball": [
+      "54 mm",
+      "420 mm",
+      "46 mm"
+     ],
+     "color": "#ece7d8",
+     "ghost": true
+    }
+   ]
+  },
+  "bend_far": {
+   "at": [
+    "-70 mm",
+    "-380 mm",
+    "260 mm"
+   ],
+   "mass": "300 g",
+   "shapes": [
+    {
+     "ball": "20 mm",
+     "color": "#ece7d8",
+     "ghost": true
+    }
+   ]
+  },
+  "hose_grip": {
+   "at": [
+    "-90 mm",
+    "-420 mm",
+    "440 mm"
+   ],
+   "mass": "600 g",
+   "shapes": [
+    {
+     "cylinder": [
+      "108 mm",
+      "20 mm"
+     ],
+     "at": [
+      0,
+      "-90 mm",
+      0
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "color": "#8f979c",
+     "material": "Aluminium"
+    },
+    {
+     "cylinder": [
+      "76 mm",
+      "50 mm"
+     ],
+     "at": [
+      0,
+      "-60 mm",
+      0
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "color": "#c8202c",
+     "ghost": true
+    }
+   ],
+   "opacity": 0
+  },
+  "roll": {
+   "at": [
+    "-115 mm",
+    "-100 mm",
+    "315 mm"
+   ],
+   "mass": "2 kg",
+   "opacity": 0,
+   "shapes": [
+    {
+     "cylinder": [
+      "196 mm",
+      "102 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "color": "#ece7d8",
+     "ghost": true
+    },
+    {
+     "cylinder": [
+      "128 mm",
+      "103 mm"
+     ],
+     "turn": [
+      "90 deg",
+      0,
+      0
+     ],
+     "color": "#b9b29c",
+     "ghost": true
+    },
+    {
+     "box": [
+      "56 mm",
+      "108 mm",
+      "104 mm"
+     ],
+     "color": "#8f979c",
+     "ghost": true
+    }
+   ]
+  }
+ },
+ "actors": {
+  "near": {
+   "model": "woman",
+   "at": [
+    "165 mm",
+    "-640 mm",
+    0
+   ],
+   "facing": "97 deg",
+   "pose": "crouch"
+  },
+  "far": {
+   "model": "man",
+   "at": [
+    "-1000 mm",
+    "-420 mm",
+    0
+   ],
+   "facing": "10 deg",
+   "pose": "stand",
+   "poses": {
+    "hold": {
+     "hand_l": [
+      "100 mm",
+      "-250 mm",
+      "1000 mm"
+     ],
+     "hand_r": [
+      "100 mm",
+      "-330 mm",
+      "1000 mm"
+     ]
+    }
+   }
+  }
+ },
+ "ropes": [
+  {
+   "path": [
+    [
+     "top_plate",
+     0,
+     "-150 mm",
+     "-2 mm"
+    ],
+    [
+     "bend_near",
+     0,
+     0,
+     0
+    ],
+    [
+     "bend_far",
+     0,
+     0,
+     0
+    ],
+    [
+     "hose_grip",
+     0,
+     "40 mm",
+     0
+    ]
+   ],
+   "d": "52 mm",
+   "color": "#ece7d8",
+   "length": "4.5 m",
+   "stiffness": "0.05 N/mm"
+  }
+ ],
+ "camera": {
+  "from": [
+   "-38 deg",
+   "15 deg"
+  ],
+  "at": [
+   "-60 mm",
+   "-700 mm",
+   "560 mm"
+  ],
+  "span": "3.6 m"
+ },
+ "scenes": [
+  {
+   "title": "Agree on it",
+   "duration": "27 s",
+   "expect": [
+    "joint of hose_swing over 10 deg",
+    "turns of valve_turn over 1.9"
+   ],
+   "inputs": [
+    "600 mm <= box.tall <= 700 mm",
+    "80 mm <= arm.reach <= 95 mm"
+   ],
+   "steps": [
+    {
+     "t": 0,
+     "for": "1 s",
+     "carry": "bend_near",
+     "to": [
+      "-60 mm",
+      "-330 mm",
+      "90 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "1 s",
+     "carry": "bend_far",
+     "to": [
+      "-70 mm",
+      "-380 mm",
+      "200 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "1 s",
+     "carry": "hose_grip",
+     "to": [
+      "-90 mm",
+      "-420 mm",
+      "380 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": 0,
+     "for": "1 s",
+     "carry": "roll",
+     "to": [
+      "-111 mm",
+      "-100 mm",
+      "277 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "1 s",
+     "for": "1 s",
+     "carry": "bend_near",
+     "to": [
+      "-60 mm",
+      "-330 mm",
+      "90 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "1 s",
+     "for": "1 s",
+     "carry": "bend_far",
+     "to": [
+      "-70 mm",
+      "-380 mm",
+      "200 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "1 s",
+     "for": "1 s",
+     "carry": "hose_grip",
+     "to": [
+      "-90 mm",
+      "-420 mm",
+      "380 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "1 s",
+     "for": "0.1 s",
+     "change": "hose",
+     "opacity": 0,
+     "button": "Take out the hose"
+    },
+    {
+     "t": "1 s",
+     "for": "0.1 s",
+     "change": "roll",
+     "opacity": 1
+    },
+    {
+     "t": "1 s",
+     "for": "1 s",
+     "carry": "roll",
+     "to": [
+      "-100 mm",
+      "-420 mm",
+      "420 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "1.1 s",
+     "for": "1 s",
+     "drive": "hose_swing",
+     "to": "0 deg"
+    },
+    {
+     "t": "1.9 s",
+     "for": "0.3 s",
+     "change": "tip",
+     "opacity": 1
+    },
+    {
+     "t": "8.4 s",
+     "for": "0.5 s",
+     "change": "roll",
+     "opacity": 0
+    },
+    {
+     "t": "8.4 s",
+     "for": "0.5 s",
+     "change": "hose_grip",
+     "opacity": 1
+    },
+    {
+     "t": "2 s",
+     "for": "7 s",
+     "carry": "roll",
+     "to": [
+      "-60 mm",
+      "-4660 mm",
+      "1000 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "2 s",
+     "for": "7 s",
+     "actor": "far",
+     "to": [
+      "-350 mm",
+      "-4740 mm",
+      0
+     ],
+     "facing": "90 deg",
+     "pose": "hold"
+    },
+    {
+     "t": "2 s",
+     "for": "7 s",
+     "carry": "bend_near",
+     "to": [
+      "-60 mm",
+      "-1100 mm",
+      "27 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "2 s",
+     "for": "7 s",
+     "carry": "bend_far",
+     "to": [
+      "-60 mm",
+      "-3400 mm",
+      "27 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "2 s",
+     "for": "7 s",
+     "carry": "hose_grip",
+     "to": [
+      "-60 mm",
+      "-4660 mm",
+      "1000 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "1.4 s",
+     "for": "6 s",
+     "camera": {
+      "from": [
+       "-62 deg",
+       "17 deg"
+      ],
+      "at": [
+       "-60 mm",
+       "-2400 mm",
+       "600 mm"
+      ],
+      "span": "7.2 m"
+     }
+    },
+    {
+     "t": "9.6 s",
+     "for": "2.6 s",
+     "actor": "far",
+     "to": [
+      "-1920 mm",
+      "-4387 mm",
+      0
+     ],
+     "facing": "90 deg",
+     "pose": "hold",
+     "button": "Choose left"
+    },
+    {
+     "t": "9.6 s",
+     "for": "2.6 s",
+     "carry": "bend_near",
+     "to": [
+      "-402 mm",
+      "-1040 mm",
+      "27 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.6 s",
+     "for": "2.6 s",
+     "carry": "bend_far",
+     "to": [
+      "-1189 mm",
+      "-3201 mm",
+      "27 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.6 s",
+     "for": "2.6 s",
+     "carry": "hose_grip",
+     "to": [
+      "-1620 mm",
+      "-4385 mm",
+      "1000 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "9.6 s",
+     "for": "2.6 s",
+     "change": "marker",
+     "shift": [
+      "-38 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "t": "12.4 s",
+     "for": "1.6 s",
+     "camera": {
+      "from": [
+       "-34 deg",
+       "18 deg"
+      ],
+      "at": [
+       "60 mm",
+       "-620 mm",
+       "520 mm"
+      ],
+      "span": "3.2 m"
+     }
+    },
+    {
+     "t": "14 s",
+     "for": "1.4 s",
+     "actor": "near",
+     "to": [
+      "640 mm",
+      "-800 mm",
+      0
+     ],
+     "facing": "110 deg",
+     "pose": "stand",
+     "look": "far",
+     "button": "Choose right"
+    },
+    {
+     "t": "14.4 s",
+     "for": "4 s",
+     "actor": "far",
+     "to": [
+      "1240 mm",
+      "-4537 mm",
+      0
+     ],
+     "facing": "90 deg",
+     "pose": "hold"
+    },
+    {
+     "t": "14.4 s",
+     "for": "4 s",
+     "carry": "bend_near",
+     "to": [
+      "282 mm",
+      "-1040 mm",
+      "27 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "14.4 s",
+     "for": "4 s",
+     "carry": "bend_far",
+     "to": [
+      "1069 mm",
+      "-3201 mm",
+      "27 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "14.4 s",
+     "for": "4 s",
+     "carry": "hose_grip",
+     "to": [
+      "1500 mm",
+      "-4385 mm",
+      "1000 mm"
+     ],
+     "hand": false,
+     "lift": 0,
+     "hold": "999 s"
+    },
+    {
+     "t": "14.4 s",
+     "for": "4 s",
+     "change": "marker",
+     "shift": [
+      "38 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "t": "18.6 s",
+     "for": "1.8 s",
+     "actor": "near",
+     "to": [
+      "330 mm",
+      "-545 mm",
+      0
+     ],
+     "facing": "115 deg",
+     "pose": "crouch"
+    },
+    {
+     "t": "21 s",
+     "for": "4 s",
+     "drive": "valve_turn",
+     "to": "720 deg",
+     "by": "near.hand_r",
+     "grip": [
+      "wheel",
+      0,
+      "-60 mm",
+      "10 mm"
+     ],
+     "button": "Turn the valve"
+    },
+    {
+     "t": "25 s",
+     "for": "0.4 s",
+     "change": "locked",
+     "opacity": 1
+    }
+   ]
+  }
+ ]
+}

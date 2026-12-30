@@ -1,0 +1,43 @@
+partdown 3
+part "Raspberry Pi 4 Model B" {
+  // Board, holes and port places follow the Pi 4B's published outline; the small chips are left out
+  material "Circuit board" (density: 1900 kg/m3)
+  mass 70 g
+  color "#2f7d4f"
+  bought
+  designation "Raspberry Pi 4 Model B (owned), with stick-on heatsinks"
+  // Drawn from the hole grid's middle. Its parts face away from the display, the USB ports point to the Arduino, and the USB-C edge points down
+  sketch view on xy { board = rect(85 mm, 56 mm, center: [-10 mm, 0], corner: 3 mm) - repeat(circle(d: 2.7 mm), at: grid(center: [0, 0], count: [2, 2], step: [58 mm, 49 mm])) }
+  board = extrude(view, 1.4 mm, down: true)
+  // Two USB blocks and the network socket, at the end
+  sketch usb_view on xy(-1.4 mm) { usb = rect(17.5 mm, 13.2 mm, center: [-46.8 mm, -19 mm]) + rect(17.5 mm, 13.2 mm, center: [-46.8 mm, -1 mm]) }
+  usb = extrude(usb_view, 15.6 mm, down: true)
+  sketch net_view on xy(-1.4 mm) { net = rect(21 mm, 16 mm, center: [-45 mm, 17.8 mm]) }
+  net = extrude(net_view, 13.5 mm, down: true)
+  // Power in by USB-C, then two micro HDMI, then sound
+  sketch power_view on xy(-1.4 mm) { power = rect(9 mm, 7.5 mm, center: [21.3 mm, -25.6 mm]) }
+  usb_c = extrude(power_view, 3.2 mm, down: true)
+  sketch hdmi_view on xy(-1.4 mm) { hdmi = rect(6.5 mm, 7.5 mm, center: [6.5 mm, -25.6 mm]) + rect(6.5 mm, 7.5 mm, center: [-7 mm, -25.6 mm]) }
+  micro_hdmi = extrude(hdmi_view, 3 mm, down: true)
+  sketch jack_view on xy(-1.4 mm) { jack = rect(7 mm, 12.5 mm, center: [-21.5 mm, -23.2 mm]) }
+  jack = extrude(jack_view, 6 mm, down: true)
+  // The 40 pins, and the display ribbon's socket
+  sketch pins_view on xy(-1.4 mm) { pins = rect(51 mm, 5 mm, center: [0, 24.5 mm]) }
+  pins = extrude(pins_view, 8.5 mm, down: true)
+  sketch dsi_view on xy(-1.4 mm) { dsi = rect(2.5 mm, 22 mm, center: [28.5 mm, 0]) }
+  dsi = extrude(dsi_view, 5.5 mm, down: true)
+  // The processor under its heatsink
+  sketch sink_view on xy(-1.4 mm) { sink = rect(15 mm, 15 mm, center: [3 mm, 4 mm]) }
+  sink = extrude(sink_view, 8 mm, down: true)
+  sketch fin_view on sink.bottom { fins = repeat(rect(1.4 mm, 16 mm), at: row(from: [-1.6 mm, -4 mm], to: [7.6 mm, -4 mm], count: 4)) }
+  fins = cut(fin_view, depth: 5.5 mm)
+  color usb "#c9ced2"
+  color net "#c9ced2"
+  color usb_c "#c9ced2"
+  color micro_hdmi "#c9ced2"
+  color jack "#2b2e31"
+  color pins "#2b2e31"
+  color dsi "#e9e6dd"
+  color sink "#8f979c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

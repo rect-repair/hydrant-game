@@ -1,0 +1,15 @@
+partdown 3
+part "Sensor plate" {
+  material "5052-H32" (density: 2680 kg/m3, modulus: 70 GPa, yield: 193 MPa)
+  color "#aeb6bc"
+  made by laser
+  or made by cnc_router
+  // Holds a sensor in line with its shaft; it carries no load from the players
+  sketch plan on xy { outline = rect(56 mm, 56 mm, corner: 5 mm) }
+  plate = extrude(plan, 3 mm)
+  posts = hole(plate.top, at: grid(center: [0, 0], count: [2, 2], step: [40 mm, 40 mm]), d: 4.5 mm)
+  middle = hole(plate.top, at: [0, 0], d: 21 mm)
+  // rough: match these three to the real sensor before ordering
+  sensor_screws = hole(plate.top, at: ring(center: [0, 0], d: 28 mm, count: 3, start: 90 deg), d: 3.4 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

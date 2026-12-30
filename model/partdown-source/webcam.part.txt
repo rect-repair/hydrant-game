@@ -1,0 +1,18 @@
+partdown 3
+part "USB webcam" {
+  // rough: a small bare webcam module
+  material "ABS"
+  mass 40 g
+  color "#3a4046"
+  bought
+  designation "Small USB webcam module"
+  sketch view on xy { body = rect(56 mm, 22 mm, center: [6 mm, 0], corner: 5 mm) }
+  body = extrude(view, 14 mm, down: true)
+  sketch lens_view on body.top { lens = circle(d: 9 mm) }
+  lens = extrude(lens_view, 1.5 mm)
+  sketch light_view on body.top { light = circle(d: 9 mm, center: [18 mm, 0]) }
+  light = extrude(light_view, 1.5 mm)
+  color light "#58c26b"
+  color lens "#1b2a3a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

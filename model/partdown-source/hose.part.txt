@@ -1,0 +1,78 @@
+partdown 3
+part "Fire hose" {
+  // rough: 102 mm wide and 3 mm thick when flat, with the metal end scaled from the kit photo. Measure yours
+  material "Lined polyester" (density: 900 kg/m3)
+  mass 2 kg
+  color "#ece7d8"
+  bought
+  designation "The kit's 65 hose, cut to 5.05 m, with its KD65 coupling on the player's end only"
+  param out: count = 0 in 0..1 "0 rolled up, 1 pulled out"
+  param length = 5050 mm in 4500..5400 mm "Hose from the metal end to the cut"
+  // Both states are drawn, the second one 3 m higher up. The last step keeps only the one that you chose
+  let up = 3000 mm
+  let mid = -60 mm
+  let ay = -100 mm
+
+  // Rolled up like a tape measure, starting from the metal end, which sits in the middle.
+  // why: a roll is the one shape that soft flat hose keeps by itself. The last turn runs down the left side and straight into the clamp
+  let core = 64 mm
+  let turns = 9 + 147 / 360
+  // What is left for the roll after the clamp's loop, the run down to it, and the neck at the metal end
+  let rolled = (length - 46.7 mm - 156.1 mm - 79.6 mm) * 1.00285
+  let pitch = 2 * (rolled / (2 * 3.14159265 * turns) - core) / turns
+  let far = core + pitch * turns
+  let left = -212 mm
+  let cx = left + far
+  let cz = 176.2 mm + far - 0.75 * pitch + 1.4 mm
+  sketch roll_view on xz(100 mm) { roll = stroke(plot(k, from: 0, to: 226, count: 227, at: [cx + (core + pitch * k / 226 * turns) * cos(33 deg + 360 deg * turns * k / 226), cz + (core + pitch * k / 226 * turns) * sin(33 deg + 360 deg * turns * k / 226)]), width: 2.8 mm) }
+  roll = extrude(roll_view, 102 mm, both: true)
+  // Down past the plate's edge, round, and under the top plate. The cut end is folded back once, so the bolts go through two layers
+  sketch run_view on xz(100 mm) { run = stroke([left, cz + 1 mm], line([left, 198.2 mm]), arc([left + 50 mm, 148.2 mm], through: [left + 14.645 mm, 162.845 mm]), line([-137.5 mm, 148.2 mm]), arc([-137.5 mm, 145.2 mm], through: [-136 mm, 146.7 mm]), line([-158 mm, 145.2 mm]), width: 2.9 mm) }
+  run = extrude(run_view, 102 mm, both: true)
+  // At the metal end the hose goes from flat to round
+  sketch neck1 on yz(cx + 37 mm) { ring = circle(d: 69 mm, center: [ay, cz]) }
+  sketch neck2 on yz(cx + 50 mm) { flat = ellipse(102 mm, 6 mm, center: [ay, cz - 8 mm]) }
+  neck_a = loft([neck1, neck2])
+  sketch fold_view on xz(100 mm) { fold = stroke([cx + 49 mm, cz - 8 mm], spline([[cx + 54.5 mm, cz - 6.5 mm], [cx + 57.6 mm, cz - 1 mm], [cx + 58 mm, cz + 8 mm], [cx + 57 mm, cz + 22 mm], [cx + core * cos(33 deg), cz + core * sin(33 deg)]]), width: 2.8 mm) }
+  fold = extrude(fold_view, 102 mm, both: true)
+  // The metal tip of a real fire hose: a flange with claws, a narrow waist, and the red clamp that holds the hose on
+  frame end_a = place(origin: [cx - 27 mm, ay, cz], z: [0, 1, 0], x: [1, 0, 0])
+  frame claws_a_seat = place(origin: [cx - 21 mm, ay, cz], z: [1, 0, 0], x: [0, 1, 0])
+  sketch tip_a_view on end_a { half = polygon([[6 mm, 0], [6 mm, 41 mm], [0, 41 mm], [0, 54 mm], [20 mm, 54 mm], [25 mm, 46 mm], [32 mm, 35 mm], [64 mm, 35 mm], [64 mm, 0]]) }
+  tip_a = revolve(tip_a_view, axis: x)
+  sketch claws_a_view on claws_a_seat { gaps = rect(112 mm, 34 mm) }
+  claws_a = cut(claws_a_view, depth: 6 mm)
+  sketch ring_a_view on end_a { half = rect(18 mm, 38 mm, center: [51 mm, 19 mm]) }
+  ring_a = revolve(ring_a_view, axis: x)
+
+  // Pulled out: off the clamp, hanging to the floor, along it, and up to the far player's hand 1 m high. Drawn at its full length
+  sketch out_view on yz(mid) { ribbon = stroke([-198 mm, 145.2 mm + up], line([-177.5 mm, 145.2 mm + up]), arc([-177.5 mm, 148.2 mm + up], through: [-176 mm, 146.7 mm + up]), line([-206.0 mm, 148.2 mm + up]), spline([[-218.0 mm, 147.6 mm + up], [-230.0 mm, 146.2 mm + up], [-240.0 mm, 144.0 mm + up], [-295.5 mm, 113.5 mm + up], [-351.1 mm, 86.9 mm + up], [-406.6 mm, 64.0 mm + up], [-462.1 mm, 44.8 mm + up], [-517.7 mm, 29.2 mm + up], [-573.2 mm, 17.1 mm + up], [-628.8 mm, 8.5 mm + up], [-684.3 mm, 3.3 mm + up], [-739.8 mm, 1.6 mm + up]]), line([-3501.5 mm, 1.6 mm + up]), spline([[-3600.3 mm, 7.0 mm + up], [-3699.1 mm, 23.4 mm + up], [-3797.8 mm, 50.8 mm + up], [-3896.6 mm, 89.7 mm + up], [-3995.4 mm, 140.5 mm + up], [-4094.2 mm, 203.9 mm + up], [-4192.9 mm, 280.5 mm + up], [-4291.7 mm, 371.3 mm + up], [-4390.5 mm, 477.5 mm + up], [-4489.2 mm, 600.2 mm + up], [-4588.0 mm, 741.0 mm + up], [-4686.8 mm, 901.6 mm + up]]), width: 2.9 mm) }
+  ribbon = extrude(out_view, 102 mm, both: true)
+  frame flat_b = place(origin: [mid, -4686.0 mm, 900.3 mm + up], z: [0, -0.5000, 0.8660], x: [1, 0, 0])
+  frame round_b = place(origin: [mid, -4736.8 mm, 988.2 mm + up], z: [0, -0.5000, 0.8660], x: [1, 0, 0])
+  sketch neck3 on flat_b { flat = rect(102 mm, 2.9 mm) }
+  sketch neck4 on round_b { ring = circle(d: 69 mm) }
+  neck_b = loft([neck3, neck4])
+  frame end_b = place(origin: [mid, -4768.8 mm, 1043.6 mm + up], z: [1, 0, 0], x: [0, 0.5000, -0.8660])
+  frame claws_b_seat = place(origin: [mid, -4765.8 mm, 1038.4 mm + up], z: [0, 0.5000, -0.8660], x: [1, 0, 0])
+  sketch tip_b_view on end_b { half = polygon([[6 mm, 0], [6 mm, 41 mm], [0, 41 mm], [0, 54 mm], [20 mm, 54 mm], [25 mm, 46 mm], [32 mm, 35 mm], [64 mm, 35 mm], [64 mm, 0]]) }
+  tip_b = revolve(tip_b_view, axis: x)
+  sketch claws_b_view on claws_b_seat { gaps = rect(112 mm, 34 mm) }
+  claws_b = cut(claws_b_view, depth: 6 mm)
+  sketch ring_b_view on end_b { half = rect(18 mm, 38 mm, center: [51 mm, 19 mm]) }
+  ring_b = revolve(ring_b_view, axis: x)
+
+  color tip_a + claws_a "#8f979c"
+  color ring_a "#c8202c"
+  color tip_b + claws_b "#8f979c"
+  color ring_b "#c8202c"
+  // The three bolts go through both layers
+  sketch bolts1 on xy(165 mm) { holes = circle(d: 5.5 mm, center: [-149 mm, ay - 40 mm]) + circle(d: 5.5 mm, center: [-149 mm, ay]) + circle(d: 5.5 mm, center: [-149 mm, ay + 40 mm]) }
+  bolts_stored = cut(bolts1, depth: 23 mm)
+  sketch bolts2 on xy(165 mm + up) { holes = circle(d: 5.5 mm, center: [mid - 40 mm, -189 mm]) + circle(d: 5.5 mm, center: [mid, -189 mm]) + circle(d: 5.5 mm, center: [mid + 40 mm, -189 mm]) }
+  bolts_out = cut(bolts2, depth: 23 mm)
+  state = split(by: xy(1500 mm), half: out)
+
+  // On the arm's axis, so that the hose can swing with the arm when it is out
+  frame base = place(origin: [mid, -100 mm, 79.2 mm + up * out], z: [0, 0, 1])
+}

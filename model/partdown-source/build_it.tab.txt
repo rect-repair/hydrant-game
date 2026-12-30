@@ -1,0 +1,1030 @@
+{
+ "title": "Build it",
+ "about": "Order flat sheets, buy the rest, screw it together",
+ "show": "build",
+ "format": "4.163",
+ "before": [
+  {
+   "title": "Measure the box, valve and wheel",
+   "note": "The model's box, valve, screen, brackets and sensors are drawn from photos and typical sizes.\nBefore you order sheets, measure the clear door opening, inside depth, wheel, valve foot thread, bracket holes, and the screw holes on both sensors and the display.\nIf anything differs by more than a millimetre or two, change the model first."
+  },
+  {
+   "title": "Roll the real hose first",
+   "note": "Lay out 5 m of it, start at the metal end and roll it up tightly, flat like a tape measure.\nThe holder has room for a roll about 20 cm across and 11 cm deep. Measure yours, and the flat hose and its metal end too. If it's bigger, change the model before you order the hose plate."
+  },
+  {
+   "title": "Try it in cardboard or thin plywood",
+   "note": "Print or cut the shelf and clear sheets from the same files in cheap board, and check that the real parts fit. It costs little and saves a second order."
+  }
+ ],
+ "buy": [
+  {
+   "name": "M6 lock nuts and washers",
+   "count": 8,
+   "note": "Under the shelf: 2 for the hose arm, 2 for the valve bearing, 4 for the valve flange"
+  },
+  {
+   "name": "M6 large washers, 24 mm",
+   "count": 6,
+   "note": "Under the box floor, so the thin sheet doesn't tear"
+  },
+  {
+   "name": "M5 clip-on nuts (簧片螺母)",
+   "count": 7,
+   "note": "Slide onto the brackets, so the clear sheets screw on from the front"
+  },
+  {
+   "name": "M5 lock nuts and washers",
+   "count": 9,
+   "note": "6 for the brackets, 3 for the hose"
+  },
+  {
+   "name": "M4 x 8 mm screws",
+   "count": 8,
+   "note": "Hold the two sensor plates"
+  },
+  {
+   "name": "M3 x 6 mm flat-head screws",
+   "count": 6,
+   "note": "For the sensors. Check their thread first"
+  },
+  {
+   "name": "M2.5 x 5 mm screws",
+   "count": 4,
+   "note": "Hold the Raspberry Pi 4 on the display"
+  },
+  {
+   "name": "4.7 kΩ resistors",
+   "count": 2,
+   "note": "One each from the encoder's A and B wires to 5 V"
+  },
+  {
+   "name": "Wool felt, 4 mm",
+   "size": [
+    "100 mm",
+    "100 mm",
+    "4 mm"
+   ],
+   "holdable": [
+    0,
+    0
+   ],
+   "pieces": [
+    "felt.part"
+   ]
+  },
+  {
+   "name": "Foam pipe sleeve and tape",
+   "note": "Pads the metal end that the far player holds"
+  },
+  {
+   "name": "USB-A to Micro-USB cable, 0.5 m",
+   "note": "Arduino Leonardo to Raspberry Pi 4"
+  },
+  {
+   "name": "microSD card, 32 GB",
+   "note": "For the Raspberry Pi 4"
+  },
+  {
+   "name": "4-core and 3-core signal cable",
+   "note": "1 m of each. The runs are about 70 cm"
+  },
+  {
+   "name": "Cable ties and stick-on tie mounts",
+   "note": "Hold every cable flat against the back of the box"
+  },
+  {
+   "name": "Double-sided foam tape",
+   "note": "1 mm acrylic foam (VHB). Holds the display, camera, speaker and Arduino on the clear sheet"
+  },
+  {
+   "name": "Edge trim (U型密封条)",
+   "note": "For the hose plate's left edge, where the hose bends round it, the shelf's cable notch and the cable hole in the back"
+  },
+  {
+   "name": "Thread seal tape and thread locker"
+  },
+  {
+   "name": "Rubber grommet and cable clamp",
+   "note": "For the 16 mm cable hole in the back. Slit it to pass the USB-C plug"
+  },
+  {
+   "name": "Reusable hook-and-loop cable tie",
+   "note": "Optional. Round the rolled hose, if it springs open"
+  },
+  {
+   "name": "Raspberry Pi 4 supply, 5.1 V 3 A USB-C, with a lead of 1.5 m or more",
+   "note": "Plugs in outside the box. Only its lead goes in"
+  }
+ ],
+ "tools": [
+  "Hex keys 2.5, 3, 4 and 5 mm",
+  "Wrenches 7, 8 and 10 mm",
+  "Drill with metal bits up to 6.6 mm",
+  "Files",
+  "Pipe wrench",
+  "Soldering iron",
+  "Multimeter",
+  "Safety glasses and cut-resistant gloves",
+  "Step drill to 16 mm"
+ ],
+ "inputs": [
+  "8 mm <= shelf.t <= 12 mm",
+  "4 mm <= arm.t <= 6 mm",
+  "4 mm <= screen_sheet.t <= 6 mm",
+  "4 mm <= hose_plate.t <= 6 mm"
+ ],
+ "making": [
+  {
+   "parts": [
+    "shelf.part",
+    "hose_plate.part"
+   ],
+   "inputs": [
+    "method = CNC router"
+   ],
+   "steps": [
+    {
+     "title": "Order the clear shelf and hose plate",
+     "note": "Clear polycarbonate (透明PC板 雕刻切割), not acrylic: the shelf {shelf.t as length} thick, the hose plate {hose_plate.t as length}. People pull and lean on these, and acrylic can crack.\nAsk for routing, since a laser browns the edges. Keep glue, solvent and thread locker off them, because those can crack it.",
+     "do": {
+      "tool": "cnc_router"
+     },
+     "outsourced": true
+    }
+   ]
+  },
+  {
+   "parts": [
+    "arm.part",
+    "top_plate.part"
+   ],
+   "inputs": [
+    "method = laser"
+   ],
+   "steps": [
+    {
+     "title": "Order the 5 mm aluminium parts",
+     "note": "Two small flat pieces: the T-shaped arm and the hose's top plate. Send both DXF files to an online laser cutting service (铝板激光切割, 5052). Ask for {arm.t as length} thick, one of each, edges deburred.\nEvery hole is plain, so nothing needs bending, welding or tapping.",
+     "do": {
+      "tool": "laser_cutter"
+     },
+     "outsourced": true
+    }
+   ]
+  },
+  {
+   "parts": [
+    "sensor_plate.part"
+   ],
+   "inputs": [
+    "method = laser"
+   ],
+   "steps": [
+    {
+     "title": "Order the 3 mm sensor plates",
+     "note": "Same service, 3 mm thick: two of the same sensor plate.\nCheck the three small holes against your real sensors first.",
+     "do": {
+      "tool": "laser_cutter"
+     },
+     "outsourced": true
+    }
+   ]
+  },
+  {
+   "parts": [
+    "screen_sheet.part"
+   ],
+   "inputs": [
+    "method = laser"
+   ],
+   "steps": [
+    {
+     "title": "Order the clear screen sheet",
+     "note": "{screen_sheet.t as length} clear acrylic (亚克力激光切割). The window must match your display's lit area, so measure that first.",
+     "do": {
+      "tool": "laser_cutter"
+     },
+     "outsourced": true
+    }
+   ]
+  },
+  {
+   "parts": [
+    "low_cover.part"
+   ],
+   "inputs": [
+    "method = laser"
+   ],
+   "steps": [
+    {
+     "title": "Order the clear lower cover",
+     "note": "{cover.t as length} clear acrylic, from the same shop.",
+     "do": {
+      "tool": "laser_cutter"
+     },
+     "outsourced": true
+    }
+   ]
+  },
+  {
+   "parts": [
+    "round_shaft.part"
+   ],
+   "inputs": [
+    "method = Saw"
+   ],
+   "steps": [
+    {
+     "title": "Order both shafts cut to length",
+     "note": "12 mm ground rod (光轴): one {pivot_shaft.length as length}, one {valve_shaft.length as length}, ends beveled.\nMeasure the real valve before ordering the long one.",
+     "do": {
+      "tool": "cutoff_band_saw",
+      "on": "ends"
+     },
+     "outsourced": true
+    }
+   ]
+  },
+  {
+   "parts": [
+    "felt.part"
+   ],
+   "inputs": [
+    "method = Cut"
+   ],
+   "steps": [
+    {
+     "title": "Cut the felt washer",
+     "note": "Cut two spares, since felt wears.",
+     "do": {
+      "tool": "utility_knife",
+      "on": "outline + holes"
+     }
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Take the door off and drill the box",
+   "note": "Cut sheet steel is razor sharp: wear gloves and glasses.\nLift the door off and put it somewhere safe. Use the shelf as the template for the six floor holes, and the brackets for theirs. File every edge.",
+   "do": [
+    {
+     "tool": "ruler",
+     "on": "box.floor_bolts + box.roof_bolts + box.left_bolts + box.right_bolts"
+    },
+    {
+     "tool": "drill",
+     "on": "box.floor_bolts + box.roof_bolts + box.left_bolts + box.right_bolts"
+    }
+   ],
+   "show": [
+    "box"
+   ]
+  },
+  {
+   "title": "Drill the vents and one cable hole",
+   "note": "Small holes let warm air out. The one 16 mm hole low in the back is for the Pi 4's USB-C lead. Fit the rubber grommet.",
+   "do": [
+    {
+     "tool": "drill",
+     "on": "box.high_vents + box.low_vents + box.cable_hole"
+    }
+   ],
+   "show": [
+    "box"
+   ]
+  },
+  {
+   "title": "Stick on the feet",
+   "note": "Clean the floor of the box first.",
+   "moves": [
+    {
+     "add": [
+      "foot1",
+      "foot2",
+      "foot3",
+      "foot4"
+     ],
+     "on": "box",
+     "from": "-z",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Bolt in the four screen brackets",
+   "note": "Two under the roof, two on the sides. Slide a clip-on nut onto each free leg.",
+   "moves": [
+    {
+     "add": [
+      "roof_bracket1",
+      "roof_bracket2"
+     ],
+     "on": "box",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "-30 mm"
+     ]
+    },
+    {
+     "add": "side_bracket_left",
+     "on": "box",
+     "from": "-y",
+     "slide": [
+      "28 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": "side_bracket_right",
+     "on": "box",
+     "from": "-y",
+     "slide": [
+      "-28 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": "roof_bolts",
+     "on": "roof_bracket1",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "side_bolt_left",
+     "on": "side_bracket_left",
+     "from": "-x",
+     "by": "screw"
+    },
+    {
+     "add": "side_bolt_right",
+     "on": "side_bracket_right",
+     "from": "+x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Screw all the standoffs to the shelf",
+   "note": "Do this on a table. Six long ones hang below, and eight small brass ones: the four 50 mm ones go on the hose side, the 40 mm ones on the valve side.\nTighten gently, since the clear sheet is softer than metal. Washers help.",
+   "moves": [
+    {
+     "add": [
+      "posts",
+      "arm_sensor_posts",
+      "valve_sensor_posts"
+     ],
+     "on": "shelf",
+     "from": "-z",
+     "up": "-z"
+    },
+    {
+     "add": [
+      "shelf_screws",
+      "arm_sensor_screws",
+      "valve_sensor_screws"
+     ],
+     "on": "shelf",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Hang the two cover brackets",
+   "note": "Slide a clip-on nut onto each hanging leg.",
+   "moves": [
+    {
+     "add": [
+      "cover_bracket1",
+      "cover_bracket2"
+     ],
+     "on": "shelf",
+     "from": "-z"
+    },
+    {
+     "add": "cover_bolts",
+     "on": "shelf",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Bolt on the bearings and valve flange",
+   "note": "The hose arm gets two, one above the shelf and one right below it, on the same two long bolts. Each bearing swivels in its holder, so one alone would let the arm flop.\nLeave the bolts loose until a shaft spins freely through both, then tighten the lock nuts.",
+   "moves": [
+    {
+     "add": [
+      "pivot_low",
+      "valve_low"
+     ],
+     "on": "shelf",
+     "from": "+z"
+    },
+    {
+     "add": "pivot_under",
+     "on": "shelf",
+     "from": "-z"
+    },
+    {
+     "add": "pivot_low_bolts",
+     "on": "pivot_low",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "valve_low_bolts",
+     "on": "valve_low",
+     "from": "+z",
+     "by": "screw"
+    },
+    {
+     "add": "valve_flange",
+     "on": "shelf",
+     "from": "+z"
+    },
+    {
+     "add": "flange_bolts",
+     "on": "valve_flange",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Get the T-shaped arm ready",
+   "note": "It's one flat piece. The shaft mount goes on top, with four screws from below and thread locker.\nPush the three long hose bolts up through its wide end now, and tape their heads so they stay.",
+   "moves": [
+    {
+     "add": "arm_mount",
+     "on": "arm",
+     "from": "+z"
+    },
+    {
+     "add": "arm_mount_bolts",
+     "on": "arm",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": "hose_bolts",
+     "on": "arm",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Slide the shaft through the arm",
+   "note": "Push it down through both bearings until {pivot_under.zmin - pivot_shaft.zmin as length} sticks out below. Tighten the small screws in both bearings and in the arm's mount hard: every pull on the hose goes through them.\nThe arm should turn easily and not rock.",
+   "moves": [
+    {
+     "add": "pivot_shaft",
+     "on": "pivot_low",
+     "from": "+z"
+    },
+    {
+     "add": "arm",
+     "on": "pivot_shaft",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Add the four posts and two sleeves",
+   "note": "The rubber sleeves go on the two posts next to the arm. Those are also its stops.",
+   "moves": [
+    {
+     "add": "plate_posts",
+     "on": "shelf",
+     "from": "+z"
+    },
+    {
+     "add": "plate_low_screws",
+     "on": "shelf",
+     "from": "-z",
+     "by": "screw"
+    },
+    {
+     "add": [
+      "stop_sleeve1",
+      "stop_sleeve2"
+     ],
+     "on": "plate_posts",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Screw four low posts to the hose plate",
+   "note": "They keep the rolled hose from rolling or sliding away.",
+   "moves": [
+    {
+     "add": "keepers",
+     "on": "hose_plate",
+     "from": "+z"
+    },
+    {
+     "add": "keeper_screws",
+     "on": "hose_plate",
+     "from": "-z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Screw the hose plate onto its posts",
+   "note": "Three screws. The fourth post stands right under the roll, so it has none to rub the hose.\nThe arm turns freely underneath, from straight left, where it parks, to 30 degrees right of straight ahead.",
+   "moves": [
+    {
+     "add": "hose_plate",
+     "on": "plate_posts",
+     "from": "+z"
+    },
+    {
+     "add": "plate_top_screws",
+     "on": "hose_plate",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Strip and bore the valve",
+   "note": "Only use the valve you bought: it can never go back to fire service.\nTake off the wheel, unscrew the top, and pull out the stem and disc. Refit the top.\nHave a metal shop bore the neck to 18 mm and drill the wheel for its mount.",
+   "do": [
+    {
+     "tool": "drill_press",
+     "on": "valve.bush_bore"
+    },
+    {
+     "tool": "drill_press",
+     "on": "wheel.bore + wheel.bolts"
+    }
+   ],
+   "outsourced": true,
+   "show": [
+    "valve",
+    "wheel"
+   ]
+  },
+  {
+   "title": "Press in the bush",
+   "note": "Push it in straight. A vise with soft jaws works.",
+   "moves": [
+    {
+     "add": "bush",
+     "on": "valve",
+     "from": "+z",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Screw the valve onto its flange",
+   "note": "Screw the outlet and its cap onto the valve first.\nWind seal tape on the thread, and turn the valve until it's tight. Its outlet should point left and about 10 degrees toward the back of the box, so the hose clamp can swing past it.",
+   "moves": [
+    {
+     "add": "outlet",
+     "on": "valve",
+     "from": "-x",
+     "by": "screw",
+     "with": "hand"
+    },
+    {
+     "add": "valve",
+     "on": "valve_flange",
+     "from": "+z",
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Add the valve shaft, felt and wheel",
+   "note": "Press the mount down on the felt until the wheel feels heavy but smooth, then tighten it.\nBolt the wheel on with thread locker.",
+   "moves": [
+    {
+     "add": "valve_shaft",
+     "on": "valve",
+     "from": "+z"
+    },
+    {
+     "add": "felt",
+     "on": "bush",
+     "from": "+z"
+    },
+    {
+     "add": "wheel_mount",
+     "on": "valve_shaft",
+     "from": "+z"
+    },
+    {
+     "add": "wheel",
+     "on": "wheel_mount",
+     "from": "+z"
+    },
+    {
+     "add": "wheel_bolts",
+     "on": "wheel",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Clamp a coupler under each shaft",
+   "note": "The 12 mm end goes onto the shaft. Leave the 6 mm end loose.",
+   "moves": [
+    {
+     "add": "pivot_coupler",
+     "on": "pivot_shaft",
+     "from": "-z"
+    },
+    {
+     "add": "valve_coupler",
+     "on": "valve_shaft",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Screw each sensor to its plate",
+   "note": "The WDD35D4 goes on the hose side, the encoder on the valve side.",
+   "moves": [
+    {
+     "add": "hose_sensor",
+     "on": "arm_sensor_plate",
+     "from": "-z"
+    },
+    {
+     "add": "valve_sensor",
+     "on": "valve_sensor_plate",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Solder the hose sensor's three wires",
+   "note": "On the label of yours, pin 2 is the signal.\nWith a multimeter, pins 1 and 3 should read about 5 kΩ and not change as you turn it.",
+   "do": {
+    "tool": "soldering_iron",
+    "on": "hose_sensor.pins"
+   }
+  },
+  {
+   "title": "Fit the sensors to the couplers",
+   "note": "Turn the arm until it points forward and 30 degrees to the left, midway between its stops. Turn the hose sensor to its middle reading, about 2.5 kΩ from pin 2 to pin 1, then tighten the coupler.\nThe encoder can face any way.",
+   "moves": [
+    {
+     "add": "arm_sensor_plate",
+     "on": "arm_sensor_posts",
+     "from": "-z"
+    },
+    {
+     "add": "valve_sensor_plate",
+     "on": "valve_sensor_posts",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Put the whole unit in the box",
+   "note": "Two people: the unit is heavy and awkward. Lift it over the bottom rim and lead both sensor cables up through the notch.\nLay the box on its back on something soft, and turn six screws with large washers up into the posts.",
+   "moves": [
+    {
+     "add": "shelf",
+     "on": "box",
+     "from": "-y",
+     "up": "+z",
+     "slide": [
+      0,
+      0,
+      "30 mm"
+     ]
+    },
+    {
+     "add": "floor_screws",
+     "on": "box",
+     "from": "-z",
+     "by": "screw",
+     "up": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Tape the display behind its window",
+   "note": "Lay the clear sheet face down on a soft cloth. Run foam tape round the window, clean both faces, and press the display on for half a minute.",
+   "moves": [
+    {
+     "add": "display",
+     "on": "screen_sheet",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Add the Raspberry Pi 4 and the rest",
+   "note": "Screw the Pi 4 to the display's posts, USB ports toward the Arduino. Plug in the ribbon and the display's power leads with everything unplugged.\nTape on the camera, speaker and Arduino.",
+   "moves": [
+    {
+     "add": "raspberry_pi",
+     "on": "display",
+     "from": "+y"
+    },
+    {
+     "add": "camera",
+     "on": "screen_sheet",
+     "from": "+y"
+    },
+    {
+     "add": "speaker",
+     "on": "screen_sheet",
+     "from": "+y"
+    },
+    {
+     "add": "arduino",
+     "on": "screen_sheet",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Connect the encoder to the Arduino",
+   "note": "Power to 5V and GND, A to pin 2, B to pin 3.\nAdd a 4.7 kΩ resistor from each of pins 2 and 3 to 5V. Go by the encoder's own label for the colors.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black",
+      "green",
+      "white"
+     ],
+     "d": "1.2 mm",
+     "from": [
+      "valve_sensor",
+      "30 mm",
+      0,
+      "-15 mm"
+     ],
+     "to": "arduino",
+     "via": [
+      [
+       "shelf",
+       "20 mm",
+       "-32 mm",
+       "-8 mm"
+      ],
+      [
+       "shelf",
+       "20 mm",
+       "-15 mm",
+       "60 mm"
+      ],
+      [
+       "shelf",
+       "20 mm",
+       "-15 mm",
+       "290 mm"
+      ]
+     ],
+     "ends": [
+      "attached",
+      "screw"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Connect the hose sensor to the Arduino",
+   "note": "Pin 1 to 5V, pin 2 to A0, pin 3 to GND.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "yellow",
+      "black"
+     ],
+     "d": "1.2 mm",
+     "from": [
+      "hose_sensor",
+      "24 mm",
+      0,
+      "-18 mm"
+     ],
+     "to": "arduino",
+     "via": [
+      [
+       "shelf",
+       "12 mm",
+       "-32 mm",
+       "-8 mm"
+      ],
+      [
+       "shelf",
+       "12 mm",
+       "-15 mm",
+       "60 mm"
+      ],
+      [
+       "shelf",
+       "12 mm",
+       "-15 mm",
+       "290 mm"
+      ]
+     ],
+     "ends": [
+      "solder",
+      "screw"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Connect the Raspberry Pi 4",
+   "note": "Arduino, camera and speaker each take a USB port. The Pi 4's own supply plugs in outside the box, and its USB-C lead comes in through the grommet.\nTie all the cables flat against the back of the box, clear of the hose, and leave a loop long enough to hold the sheet outside the box.",
+   "wires": [
+    {
+     "color": "blue",
+     "d": "4 mm",
+     "from": "arduino",
+     "to": "raspberry_pi",
+     "ends": [
+      "plug",
+      "plug"
+     ]
+    },
+    {
+     "color": "black",
+     "d": "3 mm",
+     "from": "camera",
+     "to": "raspberry_pi",
+     "ends": [
+      "attached",
+      "plug"
+     ]
+    },
+    {
+     "color": "black",
+     "d": "3 mm",
+     "from": "speaker",
+     "to": "raspberry_pi",
+     "ends": [
+      "attached",
+      "plug"
+     ]
+    },
+    {
+     "color": "white",
+     "d": "4 mm",
+     "from": [
+      "box",
+      "-114 mm",
+      "0 mm",
+      "42 mm"
+     ],
+     "to": "raspberry_pi",
+     "via": [
+      [
+       "shelf",
+       "16 mm",
+       "-32 mm",
+       "-8 mm"
+      ],
+      [
+       "shelf",
+       "16 mm",
+       "-12 mm",
+       "60 mm"
+      ],
+      [
+       "shelf",
+       "16 mm",
+       "-12 mm",
+       "290 mm"
+      ]
+     ],
+     "ends": [
+      "attached",
+      "plug"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Hang the clear sheet from its brackets",
+   "note": "Four screws from the front. Undo them and the screen, Pi 4, Arduino, camera and speaker all come out together.",
+   "moves": [
+    {
+     "add": "screen_sheet",
+     "on": "roof_bracket1",
+     "from": "-y"
+    },
+    {
+     "add": "sheet_screws",
+     "on": "screen_sheet",
+     "from": "-y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Screw on the clear lower cover",
+   "note": "It keeps fingers away from the couplers, so don't play without it.",
+   "moves": [
+    {
+     "add": "cover",
+     "on": "cover_bracket1",
+     "from": "-y"
+    },
+    {
+     "add": "cover_screws",
+     "on": "cover",
+     "from": "-y",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "Cut the hose to 5 m",
+   "note": "Measure 5 m from the metal end that you keep, add 5 cm, and cut straight across once. Take the nozzle off that end and wrap it in foam, for the far player.\nThe cut end needs no metal. Tape its edge so it can't fray.",
+   "show": [
+    "hose"
+   ]
+  },
+  {
+   "title": "Bolt the hose to the arm",
+   "note": "Swing the arm forward, so its wide end sticks out past the shelf. Fold the last 2 cm of the cut end under, and punch three 5.5 mm holes through both layers, using the top plate as a template.\nDrop the hose over the three bolts, put the top plate on, and tighten the lock nuts, holding the bolt heads from below.\nFix the box in place before anyone pulls the hose hard.",
+   "moves": [
+    {
+     "add": "hose",
+     "on": "arm",
+     "from": "-y"
+    },
+    {
+     "add": "top_plate",
+     "on": "arm",
+     "from": "-y",
+     "slide": [
+      0,
+      0,
+      "14 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Roll the hose up and store it",
+   "note": "Start at the metal end and roll toward the box, like a tape measure.\nTurn the arm to the left, lift the roll over the two front posts, and set it on the clear plate. Its own weight and the four posts hold it there. If a stiff hose springs open, put a reusable hook-and-loop cable tie round it.\nTo play, lift the roll out and walk backward while it unrolls. The metal end comes free last, in your hands.",
+   "show": [
+    "hose",
+    "arm",
+    "hose_plate"
+   ]
+  },
+  {
+   "title": "Mark where the hose sweeps",
+   "note": "The hose sweeps the floor on both sides. Tape its area, so visitors can see it.",
+   "show": [
+    "hose"
+   ]
+  },
+  {
+   "title": "Hang the door again",
+   "note": "It should open almost flat, to about 165 degrees. Check that it closes without touching the wheel or the hose.",
+   "moves": [
+    {
+     "add": "glass",
+     "on": "door",
+     "from": [
+      0.2588,
+      0.9659,
+      0
+     ]
+    },
+    {
+     "add": "door",
+     "on": "box",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Run it for an hour with the door shut",
+   "note": "Watch the Pi 4's temperature. If it goes over 75 °C, add a small fan or more vents.",
+   "do": {
+    "tool": "timer",
+    "on": "box"
+   }
+  }
+ ],
+ "flexible": [
+  "hose"
+ ]
+}

@@ -1,0 +1,31 @@
+partdown 3
+part "Hose arm" {
+  material "5052-H32" (density: 2680 kg/m3, modulus: 70 GPa, yield: 193 MPa)
+  color "#e8a13a"
+  made by laser
+  or made by waterjet
+  or made by cnc_router
+  param reach = 89 mm in 87..92 mm "Shaft to the hose bolts"
+  param wide = 104 mm in 103..110 mm "Width of the T, a little over the flat hose"
+  param t = 5 mm in 5..8 mm "Sheet thickness"
+  // One flat T. Its round end is bolted to the shaft's mount, and the hose is bolted onto its wide end
+  sketch plan on xy {
+    disc = circle(d: 48 mm)
+    bar = rect(30 mm, reach, center: [0, -reach / 2])
+    // why: it narrows slowly and has no notch, because a hard upward yank bends it here. The straight middle meets the rubber stops
+    root = polygon([[-24 mm, 0], [-24 mm, -16 mm], [-15 mm, -53 mm], [15 mm, -53 mm], [24 mm, -16 mm], [24 mm, 0]])
+    flare = polygon([[-15 mm, 10 mm - reach + 14 mm], [15 mm, 10 mm - reach + 14 mm], [30 mm, 12 mm - reach], [-30 mm, 12 mm - reach]])
+    head = rect(wide, 22 mm, center: [0, 2 mm - reach], corner: 3 mm)
+    outline = round(disc + bar + root + flare + head, 4 mm)
+  }
+  sheet = extrude(plan, t)
+  shaft = hole(sheet.top, at: [0, 0], d: 13 mm)
+  mount_bolts = hole(sheet.top, at: ring(center: [0, 0], d: 34 mm, count: 4, start: 45 deg), d: 5.5 mm)
+  // Three bolts squeeze the hose between this T and the top plate, and go right through it
+  hose_bolts = hole(sheet.top, at: [[-40 mm, -reach], [0, -reach], [40 mm, -reach]], d: 5.5 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame top = place(origin: [0, 0, t], z: [0, 0, 1])
+  frame bolts_under = axis(mount_bolts, at: sheet.bottom)
+  frame hose_bolts_under = axis(hose_bolts, at: sheet.bottom)
+  frame hose_seat = place(origin: [0, -reach, t], z: [0, 0, 1])
+}

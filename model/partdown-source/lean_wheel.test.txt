@@ -1,0 +1,76 @@
+{
+ "title": "Lean on the wheel",
+ "format": "5.163",
+ "target": 2,
+ "maxDeflection": "3 mm",
+ "body": "shelf",
+ "inputs": [
+  "300 N * wheel.d / 2",
+  "150 N * (wheel.zmax - shelf.zmax)"
+ ],
+ "partMaterial": "Clear polycarbonate",
+ "madeFor": {
+  "loads": "source=dxdu0s82166136261;axis=z;parts=067zc,3,3 0k7kk,1,0 2blx4,1,0 2tv5r,1,0 2u60a,1,0 4zl0l,1,0 66mmr,1,0 69jjf,2,0 6d6ae,1,1 9nu77,6,2 bfpp0,1,1 cie9w,4,0 czyni,62,28 di5u3,2,2 ebdw2,1,0 fh292,14,10 gjt8u,1,0 h1tgr,8,8 ialmt,1,0 iyjt2,1,0 k22pa,1,0 kp6z4,2,2 m5dtd,1,1 n97fv,1,0 nbww8,1,0 o6wlf,2,0 ojlhd,1,0 pxj6u,1,0 qzfe8,2,0 sfd5i,1,0 v46oo,1,0 xnypz,1,0 yg1iw,1,0;067zc:contact=-195,195,-91.5,-91.5,88.5,-28.5,-28.5,151.5 -174,-12,-127,-119,-119,-89,-81,-81 0,10,0,10,10,0,10,10;6d6ae:contact=-195,195,55,185 -174,-12,-173,-43 0,10,10,10;9nu77:contact=-195,195,-162.5,42.5,-137.5,67.5 -174,-12,-174,-174,-144,-144 0,10,0,0,0,0;bfpp0:contact=-195,195,-195,195 -174,-12,-174,-174 0,10,0,0;czyni:contact=-195,195,-187.7,13.8,22.1,187.7 -174,-12,-164.6,-104.8,-96.5,-19.4 0,10,0,0,10,10;di5u3:contact=-195,195,-66,114.1,-54,126 -174,-12,-114,-106,-102,-94 0,10,0,0,10,10;fh292:contact=-195,195,-188.8,-30.1,-18.6,188.8 -174,-12,-165,-88.9,-78.9,-19 0,10,0,4,4,10;h1tgr:contact=-195,195,-84,-84,-44,-44,96,96,136,136,-76,-76,-36,-36,104,104,144,144 -174,-12,-131.5,-131.5,-123.5,-123.5,-91.5,-91.5,-83.5,-83.5,-124.5,-124.5,-116.5,-116.5,-84.5,-84.5,-76.5,-76.5 0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;kp6z4:contact=-195,195,-123.1,-20.6,-107.1,-4.6 -174,-12,-144.1,-85,-128.1,-69 0,10,10,10,10,10;m5dtd:contact=-195,195,-195,195 -174,-12,-174,-12 0,10,0,10;m5dtd:material=1018 steel;czyni:material=Steel 8.8;300 N * wheel.d / 2 @ wheel.d:mm1:135 @ 300*wheel.d/2=20250;150 N * (wheel.zmax - shelf.zmax) @ wheel.zmax:mm1:334.7 shelf.zmax:mm1:121.2 @ 150*(wheel.zmax-shelf.zmax)=32025;m5dtd:layout=293000,0,0,-110,223.8,390,162,10;czyni:layout=11400,177.2,-6.1,-110.1,70.8,390,162,10;gjt8u:layout=18200,0,120,-108,215.8,390,162,10;#=1i2jpkx",
+  "touches": "0=1;0:m5dtd=1;0:czyni=1;1=1;1:m5dtd=1;1:czyni=1;2=1;2:m5dtd=1;2:czyni=1;3=1;3:m5dtd=1;3:czyni=1;4=1;4:m5dtd=1;4:czyni=1;5=1;5:m5dtd=1;5:czyni=1;6=1;6:m5dtd=1;6:czyni=1",
+  "strength": "formed=;settings=1o5yncp;layers=;figures=3424047551;yield=60",
+  "answer": "source=dte5pg22166136261;axis=z;solid=968655756;strength=2556540431;up=[0,0,1];asked=3967028545;seconds=7"
+ },
+ "partBox": [
+  [-195,-174,0],
+  [195,-12,10]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "clamps": [
+  {
+   "name": "Front left post",
+   "faces": [
+    "post_holes hole [0,0,-1] from [-186.3,-163.3,0] to [-179.7,-156.7,10] 0t7z-kip0-314-ddue-8ow0-@imav"
+   ]
+  },
+  {
+   "name": "Front middle post",
+   "faces": [
+    "post_holes hole [0,0,-1] from [11.7,-163.3,0] to [18.3,-156.7,10] 0t7z-c87e-314-t6x5-zb6w-@da6o"
+   ]
+  },
+  {
+   "name": "Front right post",
+   "faces": [
+    "post_holes hole [0,0,-1] from [179.7,-163.3,0] to [186.3,-156.7,10] 0t7z-742g-314-d0oh-8ow0-@o5b9"
+   ]
+  },
+  {
+   "name": "Back left post",
+   "faces": [
+    "post_holes hole [0,0,-1] from [-186.3,-27.3,0] to [-179.7,-20.7,10] 0t7z-rn25-314-x0zl-8ow0-@j166"
+   ]
+  },
+  {
+   "name": "Back middle post",
+   "faces": [
+    "post_holes hole [0,0,-1] from [60.7,-27.3,0] to [67.3,-20.7,10] 0t7z-sn4k-314-d0oh-8ow0-@qjfv"
+   ]
+  },
+  {
+   "name": "Back right post",
+   "faces": [
+    "post_holes hole [0,0,-1] from [179.7,-27.3,0] to [186.3,-20.7,10] 0t7z-f1jl-314-t6x5-zb6w-@87wk"
+   ]
+  }
+ ],
+ "forces": [
+  {
+   "name": "Leaning player",
+   "faces": [
+    "flange_holes hole [0,0,-1] from [157.01,-70.99,0] to [163.61,-64.39,10] 0t7z-seke-314-qil0-521g-@n5bw",
+    "flange_holes hole [0,0,-1] from [157.01,-151.61,0] to [163.61,-145.01,10] 0t7z-em1k-314-9psk-pwt0-@y9zl",
+    "flange_holes hole [0,0,-1] from [76.39,-70.99,0] to [82.99,-64.39,10] 0t7z-bkrc-314-pwt0-9psk-@98xv",
+    "flange_holes hole [0,0,-1] from [76.39,-151.61,0] to [82.99,-145.01,10] 0t7z-lbb2-314-521g-qil0-@c8xm"
+   ],
+   "force": [0,"-150 N","-300 N"],
+   "torque": ["52400 N·mm",0,0],
+   "supports": false
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+partdown 3
+part "Clear screen sheet" {
+  material "Clear acrylic" (density: 1190 kg/m3, modulus: 3 GPa, yield: 65 MPa)
+  color "#cfe6ea"
+  made by laser
+  or made by cnc_router
+  param t = 5 mm in 4..6 mm "Sheet thickness"
+  param wide = 390 mm in 360..396 mm "Width"
+  param tall = 225 mm in 215..228 mm "Height"
+  // Hangs from the top of the box and carries the screen, Raspberry Pi 4, Arduino, camera and speaker on its back. [0, 0] is the middle of the screen
+  let low = -112 mm
+  sketch view on xz { outline = rect(wide, tall, center: [0, low + tall / 2], corner: 6 mm) }
+  sheet = extrude(view, t)
+  // Four screws from the front let the whole thing out
+  hangers = hole(sheet.front, at: [[-120 mm, 98.8 mm], [120 mm, 98.8 mm], [-183.8 mm, -90 mm], [183.8 mm, -90 mm]], d: 5.5 mm)
+  // An opening for the lit area, so nobody plays through two layers of reflections. The camera and its light look out above it
+  sketch window_view on sheet.front { window = rect(156 mm, 88 mm, corner: 3 mm) }
+  window = cut(window_view)
+  camera_holes = hole(sheet.front, at: [[0, 80 mm], [18 mm, 80 mm]], d: 11 mm)
+  // Sound comes out here
+  sketch sound_view on sheet.front { slots = repeat(slot(from: [-12 mm, 0], to: [12 mm, 0], width: 3 mm), at: row(from: [147 mm, -24 mm], to: [147 mm, 24 mm], count: 7)) }
+  sound = cut(sound_view)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame behind = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  frame hanger_fronts = axis(hangers, at: sheet.front)
+}

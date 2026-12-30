@@ -1,0 +1,16 @@
+partdown 3
+part "Outlet coupling and cap" {
+  // rough: scaled from the listing photo
+  material "Aluminium" (density: 2700 kg/m3)
+  mass 350 g
+  color "#8f979c"
+  bought
+  designation "KD65 coupling, comes with the valve"
+  sketch half on xz { ring = polygon([[0, 0], [42 mm, 0], [44 mm, 10 mm], [55 mm, 12 mm], [55 mm, 19 mm], [48 mm, 21 mm], [48 mm, 24 mm], [0, 24 mm]]) }
+  ring = revolve(half, axis: y)
+  sketch recess_plan on ring.top { recess = circle(d: 78 mm) }
+  recess = cut(recess_plan, depth: 4 mm)
+  sketch lug_plan on xy(18 mm) { lugs = spin(rect(16 mm, 12 mm, center: [47 mm, 0], corner: 2 mm), count: 2) }
+  lugs = extrude(lug_plan, 9 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

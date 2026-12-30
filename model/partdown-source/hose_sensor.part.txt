@@ -1,0 +1,17 @@
+partdown 3
+part "Hose direction sensor" {
+  // rough: outline from the shop photo and maker's page
+  material "Aluminium" (density: 2700 kg/m3)
+  mass 50 g
+  color "#c9a24a"
+  bought
+  designation "WDD35D4 5K, no stopper"
+  sketch plan on xy { body = circle(d: 35 mm) }
+  body = extrude(plan, 27 mm, down: true)
+  sketch shaft_plan on body.top { shaft = circle(d: 6 mm) }
+  shaft = extrude(shaft_plan, 14 mm)
+  // The three solder pins
+  sketch pin_view on yz(16 mm) { pins = repeat(circle(d: 2 mm), at: [[-8 mm, -18 mm], [0, -18 mm], [8 mm, -18 mm]]) }
+  pins = extrude(pin_view, 7 mm)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

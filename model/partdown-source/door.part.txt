@@ -1,0 +1,25 @@
+partdown 3
+part "Door frame" {
+  // rough: profile and latch are read off the listing photo
+  material "304 stainless"
+  mass 2.2 kg
+  color "#c3c8cc"
+  bought
+  designation "comes with the box"
+  sketch front_view on xz(-2 mm) { ring = rect(396 mm, 596 mm, center: [-199 mm, 0]) - rect(340 mm, 540 mm, center: [-199 mm, 0]) }
+  // The door is set into the box's frame
+  ring = extrude(front_view, 20 mm, down: true)
+  edge_break = chamfer(edges(ring.near([-390 mm, 2 mm, 0])), 0.8 mm)
+  // The latch
+  sketch latch_view on xz(-2 mm) { latch = rect(14 mm, 72 mm, center: [-383 mm, 0], corner: 2 mm) }
+  latch = extrude(latch_view, 1.5 mm)
+  color latch "#33383c"
+  sketch button_view on xz(-0.5 mm) { button = rect(8 mm, 16 mm, center: [-383 mm, -18 mm], corner: 1.5 mm) }
+  button = extrude(button_view, 1 mm)
+  color button "#d3201f"
+  // The hinge barrels
+  sketch barrel_plan on xy { barrel = circle(d: 3.8 mm) + rect(4 mm, 3 mm, center: [-3 mm, 1.2 mm]) }
+  low_barrel = extrude(barrel_plan, 60 mm, from: -230 mm)
+  high_barrel = extrude(barrel_plan, 60 mm, from: 170 mm)
+  frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,15 @@
+partdown 3
+part "Screw" {
+  material "Steel 8.8" (density: 7850 kg/m3)
+  color "#d5d9dc"
+  bought
+  designation "Socket screw M{d:mm} x {length:mm}"
+  param d = 6 mm in 3..10 mm "Thread"
+  param length = 16 mm in 6..80 mm "Length"
+  sketch plan on xy { rod = circle(d: d) }
+  rod = extrude(plan, length, down: true)
+  sketch head_plan on xy { head = circle(d: d * 1.55) }
+  head = extrude(head_plan, d * 0.8)
+  socket = hole(head.top, at: [0, 0], d: d * 0.7, depth: d * 0.4)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

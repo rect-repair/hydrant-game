@@ -1,0 +1,14 @@
+partdown 3
+part "Clear lower cover" {
+  material "Clear acrylic" (density: 1190 kg/m3, modulus: 3 GPa, yield: 65 MPa)
+  color "#cfe6ea"
+  made by laser
+  or made by cnc_router
+  param t = 3 mm in 3..5 mm "Sheet thickness"
+  // Shows the sensors and wiring, and keeps fingers off the couplers. [0, 0] is the shelf's lower front edge
+  sketch view on xz { outline = rect(390 mm, 76 mm, center: [0, -38 mm], corner: 5 mm) }
+  sheet = extrude(view, t)
+  screws = hole(sheet.front, at: [[-150 mm, -24 mm], [55 mm, -24 mm]], d: 5.5 mm)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame fronts = axis(screws, at: sheet.front)
+}

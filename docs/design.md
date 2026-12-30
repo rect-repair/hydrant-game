@@ -76,6 +76,14 @@ Simulator: mouse left/right is the hose, scroll wheel is the valve.
 
 `ang` is the raw 0-1023 reading. `cnt` is the raw encoder count. Convert both on the Pi, using saved calibration (left, centre, right, counts per turn), so the Arduino never needs reflashing on site.
 
+### Converting the hose sensor to an angle
+
+- The arm goes from -90° (parked, hose stored) through 0° (straight out) to +30° (right). Play uses -30° to +30°.
+- The potentiometer is set to its middle at -30°, and gives about 3 counts per degree.
+- Expected readings: about 334 parked, 512 at -30°, 601 straight out, 690 at +30°. If it's wired the other way round they run backwards, so always use calibrated values.
+- `select = clamp((angle) / 30, -1, 1)`. Treat anything below about -45° as "hose stored" and ignore it as an answer.
+- There is no return spring, so a still arm doesn't prove that someone is holding the hose.
+
 ### Question format
 
 ```json
@@ -133,28 +141,27 @@ Stop after milestone 1 and playtest.
 |---|---|
 | 7 inch DSI display | Behind a window in the top panel |
 | Raspberry Pi 4 Model B | On the back of the display, with a heatsink or small fan. Leave room beside it for the USB and USB-C plugs |
-| Arduino Leonardo | Small ventilated case, near the valve |
+| Arduino Leonardo | Small case on the screen sheet |
 | USB webcam | Behind a small hole in the panel, above the screen, with a visible light |
-| Small speaker + amplifier | Behind a slotted area of the panel |
-| Pi 4 power supply (5.1 V, 3 A, USB-C) | Low in the box, tied down, away from the valve |
-| Mains inlet with fuse and switch | Enclosed. Have someone qualified wire it, and earth the metal box |
+| USB speaker | On the screen sheet |
+| Pi 4 power supply (5.1 V, 3 A, USB-C) | Outside the box. Only its USB-C lead comes in |
 | Hose sensor cable | Enters through a rubber grommet, with slack and strain relief |
 
 The box is metal and the door closes, so add vents low and high. Check the Pi's temperature after an hour of running with the door shut. A metal box also weakens Wi-Fi, so don't rely on it.
 
 ## 4. Mechanics
 
-**The box we bought:** 650 mm tall × 450 mm wide × 220 mm deep (outside, from the listing), with a glazed steel-framed door. It also lists a hose with couplings, a nozzle and a size 65 hydrant valve. Everything inside has to be fabricated.
+**The box we bought:** 650 mm tall × 450 mm wide × 220 mm deep (outside, from the listing), with a glazed steel-framed door. It also lists a hose with couplings, a nozzle and a size 65 hydrant valve. Everything else inside is made or bought: see `model/PARTS.md`.
 
 **Measure when it arrives:** inside width, height and depth, the clear door opening, and the gap between the glass and anything behind it.
 
 ### How to make it: simplest first
 
 1. **Buy it** if it exists: bearing blocks, couplers, shafts, hex standoffs, L brackets, screws.
-2. **Order it flat** if it doesn't: plywood, acrylic or aluminium sheet, cut by an online service from a DXF file.
+2. **Order it flat** if it doesn't: polycarbonate, acrylic or aluminium sheet, cut by an online service from a DXF file.
 3. **No bending and no welding.** Join flat parts with standoffs and L brackets.
 
-- The valve and hose pivot mount on a thick plywood or aluminium shelf on standoffs, never on acrylic, which can crack under pulling.
+- The valve and hose pivot mount on a clear 10 mm polycarbonate (PC) shelf on standoffs, so the mechanism shows. Don't swap it for acrylic, which can crack under pulling.
 - Clear acrylic covers the electronics and wiring, so they're visible but out of reach.
 - The screen and Raspberry Pi 4 hang from the top as one piece that lifts out.
 - Leave a clear route for cables down the back, with room for plugs, slack and tie-down points.
@@ -163,8 +170,8 @@ The box is metal and the door closes, so add vents low and high. Check the Pi's 
 
 - **Top:** a removable panel with screen, camera and speaker. Pi and Arduino behind it.
 - **Bottom right:** the size 65 hydrant valve, standing upright, turned by its own black wheel.
-- **Bottom left:** the coiled hose in an open cradle, with the hose pivot under it.
-- **Under a false floor:** encoder, hose sensor, power supply. Needs roughly 80-100 mm of height; check with the real parts.
+- **Bottom left:** the rolled hose, resting on a plate, with the hose pivot under it.
+- **Under the clear shelf:** encoder and hose sensor, with 100 mm of height.
 
 ### Valve: the real size 65 hydrant valve, altered
 
@@ -173,68 +180,74 @@ As sold, it can't turn forever: its stem is a screw that moves up and down and s
 1. Take off the black wheel, unscrew the top (bonnet), and remove the stem and disc.
 2. Run a plain 12 mm shaft down through the body, on two bearings or bushes. A metal shop can turn bushes to fit the holes.
 3. Fix the wheel to the top of the new shaft.
-4. Join the bottom of the shaft to the encoder with the 6*12 coupler, under the false floor.
+4. Join the bottom of the shaft to the encoder with the 6*12 coupler, under the shelf.
 5. Keep or add packing or felt around the shaft, so it still feels heavy to turn.
 
 The wheel now turns forever and no longer rises. Leave about 40 mm of hand room around it. The altered valve is a prop and must never go back into fire service. Only alter the one bought for this.
 
-### Hose: rests in the box, comes out to play
+### Hose: rolled up in the box, unrolled to play
 
-- Cut the hose to about 4-5 m. A full-length one is too big and heavy for this box. Laid flat, 65 mm hose is about 100 mm wide, so the coil fits the 220 mm depth.
-- Coil it in an open-front cradle so it lifts straight out with one hand.
-- The inner end stays joined to the pivot arm. The outer end has the nozzle or a soft handle.
-- To reset, someone rolls it up and puts it back. Show this on screen at the end of a game.
+**Length:** 5 m, cut from the 10 m hose. The box end is cut flat with no metal coupling. Keep the coupling (接扣) on the player's end only.
+
+**At the arm:** the arm is **one flat T-shaped plate**, fixed straight to the pivot shaft that turns the potentiometer. The hose's cut end is folded once and lies on the wide part of the T. **One top plate** and three bolts go down through both layers. If the bolt holes tear in a hard pull test, add a steel rod inside the fold.
+
+**At the player's end:** the chunky metal coupling, to hold on to. Pad its edges, since it can hurt if swung or dropped. Leave the long nozzle off for now.
+
+**Stored:** a roll, like a real fire hose, about 180-200 mm across by calculation (5 m of hose about 3 mm thick, wound round the metal coupling). It lies against nothing but its own turns: it rests on the plate, low posts stop it rolling off, and one velcro cable tie (魔术贴扎带) round it is optional, if it springs open. The arm turns sideways to store it, so the last turn runs straight into the clamp without a twist.
+
+**Playing:** lift the roll out, and walk backwards while it unrolls, or put it on the floor and push it so it rolls away. The metal coupling is in the middle, so it comes out last, in the player's hands. The arm swings round to the front by itself.
+
+**Putting it back:** start at the metal coupling and roll towards the box. The roll arrives at the box as it finishes. Lift it in. Test this early with the real hose: a stiff one may make a bigger roll.
 
 ### Hose pivot, inside the box
 
-- Upright 12 mm shaft between two KFL001 bearings, one on the shelf and one on a small flat plate above it, held apart by standoffs.
-- Short arm, clamped between the bearings, reaching just past the front edge so the hose clears the frame as it swings.
+- Upright 12 mm shaft in two KFL001 bearings, one on top of the shelf and one underneath, sharing the same two bolts. One alone would let the shaft tip, because this kind swivels in its housing.
+- The T-shaped arm sits on top, with nothing above it but the clear plate that holds the roll.
 - WDD35D4 underneath, joined with a second 6*12 coupler.
-- The arm swings from straight ahead to 45° **away from the valve**, never toward it. Otherwise the hose runs into the near player.
-- Rubber-sleeved stops at both ends, and light springs that return the arm to the middle of that range.
+- The arm swings 30° **to both sides** for play, and on to 90° left to park with the rolled hose. The software should read anything past 30° left as "hose stored". When the hose comes toward the valve, the near player has to get out of its way. That's part of the game.
+- Rubber-sleeved stops at 30° right and 90° left. No return spring: a dropped hose leaves the arm where it was, so the game should wait for movement, not trust a still arm.
 - The listing photo shows the door hinged on the right, so the valve is on the right and the hose on the left. The door has to open to about 165° to clear the near player's knee. Check that the real hinges allow it.
 
 ### How far the far player walks
 
-Side-to-side distance = hose length × sin(45°), because the hose only swings to one side.
+Side-to-side distance = 2 × hose length × sin(angle). 
 
-| Hose | Distance |
-|---|---|
-| 3 m | 2.1 m |
-| 4 m | 2.8 m |
-| 5 m | 3.5 m |
+| Hose | 15° each side | 20° each side | 30° each side |
+|---|---|---|---|
+| 5 m | 2.6 m | 3.4 m | 5.0 m |
+| 10 m | 5.2 m | 6.8 m | 10 m |
 
-Start with 4 m. On screen, the middle of the swing (about 22°) is the centre. Only a taut hose turns the arm, so test how the hose drags on the floor.
+Start with 5 m and up to 30°. The software sets the range, so it can change to fit each room.
+
+**Slack:** the sensor reads the hose's direction close to the box, not where the player is. A long hose lying on the floor bends and lags, so the player must stand almost the full 5 m away and keep it fairly tight. Test this first.
+
+### The near player gets out of the way
+
+- **Box on the wall:** the hose sags after it leaves the box. With a 10 m hose the arm had to be about 1.6 m up to duck under it, by rough estimate. 5 m should sag less, so test it. In the current layout the arm is at the bottom of the box, so the screen would then be too high to read. Ducking needs the arm at the **top** of the box and the screen below it.
+- **Box on the floor:** the hose passes at ankle height or lower, so it can't be ducked. They'd have to step over it or move aside, and it can catch their feet. Keep it slow, on a clear floor, with people who know it's coming.
+- The game can warn them on screen and by sound before a question that may bring the hose their way.
 
 ### Safety
 
-- **The pull now goes into the box,** so whatever holds the box must take it. See the two setups below.
-- **For testing, standing on the floor:** no bottom plate for now. Tie the back of the box to a wall or something heavy and solid before anyone pulls the hose, because the box alone may tip, especially if someone leans on the open door.
 - **Later, on 天地撑:** use **two** steel poles, one each side, not one. A steady 5 kg pull is small for a well-tightened pole, but a single pole lets the box twist as the hose swings. Use it only between a solid floor and a solid ceiling (never a suspended one), add a safety cable to a fixed point, and re-check the tightness daily.
-- **Breakaway:** the hose joins the arm through a link that lets go at about 5 kg of pull. Sensing direction needs very little force.
-- **On a weighted stand instead, rough estimate:** 5 kg of pull at 1 m high needs about 50 N·m to resist. A 50 kg stand whose base reaches 300 mm forward of its centre of weight resists about 147 N·m. Test it with a real pull before anyone plays.
 - **Trip hazard:** the hose sweeps a wide area. Mark it and keep it out of walkways.
-- **Not real fire equipment:** make that obvious up close, keep it away from exits and real hydrants, and clear it with the venue.
 
-**3D model:** "Hydrant game mechanics" on Claude has the parts, assembly steps and wiring. Its valve, screen, sensor and inside-box sizes are estimates, so measure first.
+**CAD files:** in `model/`. The valve, screen, sensor and inside-box sizes are estimates, so measure the real parts before cutting.
 
-### Safety check of the 3D model (30 Dec 2026)
+### Notes for the mockup
 
-Not yet changed in the model. It can miss things, so have someone qualified check the design too.
+This is a mockup of the inside, shown in a gallery with its own signage.
 
-1. **Power:** mains inside the box is badly solved. Suggested: keep the Pi 4's own uncut supply in a wall socket outside, and bring in only its USB-C lead. Then no mains enters the box.
-2. **Tipping:** loose, the box tips with only about 2-3 kg of forward pull at the top. Always tie it back, or bolt it to a wide board reaching about 400 mm in front.
-3. **Glass door:** it stands open low down in the play area. Suggested: leave it off, or swap the glass for polycarbonate.
-4. **Looks real when shut:** cover the hydrant lettering and put a large 游戏装置 · 非消防设备 sign outside.
-
-Also: test the magnet's release regularly, watch fingers near the arm's stops, and design the 天地撑 mounting separately.
+- Fix the box in place before pulling the hose hard.
+- Mind fingers between the arm, its stop and the valve while someone swings the hose.
+- Power comes from the Pi 4's own supply outside the box, through one cable hole.
 
 ## 5. Build order
 
 1. Laptop simulator with two people.
 2. Pivot clamped to a table with a rope: does left/right feel clear?
 3. Valve on a board: how many turns are fun before they're annoying?
-4. Altered valve, pivot, breakaway and real hose in the box, with the box firmly fixed.
+4. Altered valve, pivot and real hose in the box, with the box firmly fixed.
 5. Screen, Pi, camera and wiring.
 
 ## 6. Open questions
@@ -247,4 +260,3 @@ Also: test the magnet's release regularly, watch fingers near the arm's stops, a
 - What happens to the photos?
 - Which venue, and is its ceiling solid enough for 天地撑?
 - Is the door hinged on the right, as in the photo, and how far does it open?
-- Is the door glass safety glass?

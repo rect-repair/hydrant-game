@@ -1,0 +1,19 @@
+partdown 3
+part "Valve encoder" {
+  // rough: outline from typical catalog sizes
+  material "Aluminium" (density: 2700 kg/m3)
+  mass 110 g
+  color "#4a5157"
+  bought
+  designation "E38S6G5 incremental encoder, NPN, 5-24 V"
+  sketch plan on xy { body = circle(d: 38 mm) }
+  body = extrude(plan, 32 mm, down: true)
+  sketch boss_plan on body.top { boss = circle(d: 20 mm) }
+  boss = extrude(boss_plan, 5 mm)
+  sketch shaft_plan on boss.top { shaft = circle(d: 6 mm) }
+  shaft = extrude(shaft_plan, 11 mm)
+  color shaft "#d5d9dc"
+  sketch cable_view on yz(17 mm) { cable = circle(d: 8 mm, center: [0, -20 mm]) }
+  cable = extrude(cable_view, 10 mm)
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

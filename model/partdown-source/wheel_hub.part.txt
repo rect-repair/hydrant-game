@@ -1,0 +1,14 @@
+partdown 3
+part "Wheel mount 12 mm" {
+  // rough: flange coupling from typical catalog sizes
+  material "1018 steel"
+  color "#aeb6bc"
+  bought
+  designation "法兰联轴器 12 mm, 44 mm flange"
+  sketch half on xz { ring = polygon([[0, 0], [14 mm, 0], [14 mm, 12 mm], [22 mm, 12 mm], [22 mm, 18 mm], [0, 18 mm]]) }
+  ring = revolve(half, axis: y)
+  bore = hole(ring.top, at: [0, 0], d: 12 mm)
+  bolts = hole(ring.top, at: ring(center: [0, 0], d: 34 mm, count: 4, start: 45 deg), thread: "M5")
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame top_face = place(origin: [0, 0, 18 mm], z: [0, 0, 1])
+}

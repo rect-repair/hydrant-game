@@ -1,0 +1,18 @@
+partdown 3
+part "Threaded valve flange" {
+  material "1018 steel"
+  color "#9aa2a8"
+  bought
+  designation "Floor flange, G2 1/2 male, 130 mm"
+  // rough: thread shown plain
+  // The hydrant valve screws onto this, as it would onto a pipe, and hides the lower bearing
+  sketch plan on xy { disc = circle(d: 130 mm) }
+  disc = extrude(plan, 8 mm)
+  sketch neck_plan on disc.top { neck = circle(d: 75 mm) }
+  neck = extrude(neck_plan, 20 mm)
+  room = hole(neck.top, at: [0, 0], d: 66 mm)
+  bolts = hole(disc.top.near([57 mm, 0, 8 mm]), at: ring(center: [0, 0], d: 114 mm, count: 4, start: 45 deg), d: 6.6 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame bolt_seats = axis(bolts, at: disc.top.near([57 mm, 0, 8 mm]))
+  frame shoulder = place(origin: [0, 0, 8 mm], z: [0, 0, 1])
+}

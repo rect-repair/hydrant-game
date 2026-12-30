@@ -1,0 +1,15 @@
+partdown 3
+part "Hose top plate" {
+  material "5052-H32" (density: 2680 kg/m3, modulus: 70 GPa, yield: 193 MPa)
+  color "#f0b65a"
+  made by laser
+  or made by waterjet
+  or made by cnc_router
+  param wide = 104 mm in 103..110 mm "Width, a little over the flat hose"
+  param t = 5 mm in 5..8 mm "Sheet thickness"
+  // Bolts down over the hose. Nothing else holds it
+  sketch plan on xy { outline = rect(wide, 18 mm, corner: 3 mm) }
+  sheet = extrude(plan, t)
+  bolts = hole(sheet.top, at: [[-40 mm, 0], [0, 0], [40 mm, 0]], d: 5.5 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

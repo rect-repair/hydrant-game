@@ -1,0 +1,13 @@
+partdown 3
+part "Hex standoff M6" {
+  material "304 stainless"
+  color "#c9ced2"
+  bought
+  designation "六角支撑柱 M6 x {length:mm}, both ends threaded inside"
+  param length = 100 mm in 15..120 mm "Length"
+  sketch plan on xy { outline = ngon(6, across: 10 mm) }
+  post = extrude(plan, length)
+  low_thread = hole(post.bottom, at: [0, 0], thread: "M6", depth: min(14 mm, length / 2))
+  high_thread = hole(post.top, at: [0, 0], thread: "M6", depth: min(14 mm, length / 2))
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

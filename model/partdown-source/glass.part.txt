@@ -1,0 +1,18 @@
+partdown 3
+part "Door glass" {
+  // rough: thickness is a guess
+  material "Glass" (density: 2500 kg/m3)
+  color "#a8191c"
+  bought
+  designation "comes with the box"
+  sketch view on xz(-10 mm) { pane = rect(340 mm, 540 mm, center: [-199 mm, 0]) }
+  pane = extrude(view, 3 mm, down: true)
+  // The lettering on the box as sold
+  sketch words_view on pane.front { words = import("hydrant.svg", width: 235 mm, at: [-190 mm, 120 mm]) }
+  words = extrude(words_view, 0.2 mm)
+  sketch latin_view on pane.front { words = text("FIRE HYDRANT", height: 15 mm, font: sans, at: [-199 mm, 65 mm], align: center) }
+  latin = extrude(latin_view, 0.2 mm)
+  color words "#f2524a"
+  color latin "#f2524a"
+  frame hinge = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

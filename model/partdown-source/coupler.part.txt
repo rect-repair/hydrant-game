@@ -1,0 +1,16 @@
+partdown 3
+part "Coupler 6 x 12" {
+  material "6061-T6"
+  color "#c9ced2"
+  bought
+  designation "梅花联轴器 D25 L30, 6 x 12 mm"
+  sketch plan on xy { body = circle(d: 25 mm) }
+  body = extrude(plan, 30 mm)
+  thick_bore = hole(body.top, at: [0, 0], d: 12 mm, depth: 17 mm)
+  thin_bore = hole(body.bottom, at: [0, 0], d: 6 mm, depth: 12 mm)
+  // The red rubber piece that forgives small misalignment
+  sketch band_view on xz { band = polygon([[11.6 mm, 13.5 mm], [14 mm, 13.5 mm], [14 mm, 16.5 mm], [11.6 mm, 16.5 mm]]) }
+  band = cut(band_view, axis: y)
+  color band "#c62d2d"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
