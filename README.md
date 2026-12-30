@@ -6,6 +6,7 @@ Two-player hydrant quiz hidden in a fake 消火栓 cabinet. One player walks a h
 
 - **Design doc:** [docs/design.md](docs/design.md)
 - **Mechanics / CAD:** [model/](model/): parts list in [model/PARTS.md](model/PARTS.md), STEP assemblies, DXF sheets for cutting, labelled pictures
+- **Arduino Uno:** [硬件测试与接线 / Bench guide](hardware/README.md) · [hydrant.ino](firmware/hydrant/hydrant.ino). Starts in arcade joystick mode (D4/D5). Switch to A0 for the hose potentiometer.
 - **Software:** `app/` (coming): plain HTML/JS, no build step or installs. Double-click `app/index.html` to play on a laptop, then Pi 4 kiosk + Arduino Uno over USB
 
 Sizes marked * in `model/PARTS.md` are catalogue estimates. Measure the real parts before ordering cut sheets.
