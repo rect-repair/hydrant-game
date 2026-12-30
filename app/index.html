@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>消火栓</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="hud">
+    <div id="progress"></div>
+    <div id="timer"></div>
+    <div id="strikes"></div>
+  </header>
+
+  <main id="question"></main>
+
+  <section id="field">
+    <div class="half left"><span id="leftLabel"></span></div>
+    <div class="half right"><span id="rightLabel"></span></div>
+    <div id="spectrum">
+      <div class="bar"></div>
+      <span id="specLeft"></span><span id="specRight"></span>
+    </div>
+    <div id="marker">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42"></circle>
+        <circle class="fill" id="ringFill" cx="50" cy="50" r="42"></circle>
+      </svg>
+      <span id="turnsNeeded"></span>
+    </div>
+    <div id="flash"></div>
+  </section>
+
+  <div id="overlay">
+    <h1 id="overlayTitle"></h1>
+    <p id="overlaySub"></p>
+    <ol id="overlayList"></ol>
+    <div class="holdRing">
+      <svg viewBox="0 0 100 100">
+        <circle class="track" cx="50" cy="50" r="42"></circle>
+        <circle class="fill" id="holdFill" cx="50" cy="50" r="42"></circle>
+      </svg>
+    </div>
+    <p id="overlayHint"></p>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

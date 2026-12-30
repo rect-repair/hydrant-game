@@ -30,8 +30,14 @@ A street arcade hidden in a fake 消火栓 cabinet. The screen asks a question. 
 - Turning clockwise fills a ring around the marker. A full ring locks the answer.
 - If the far player leaves the chosen area while the valve is turning, the ring drains.
 - Turning anticlockwise also drains it, so either player can back out.
-- No timer. Holding out is allowed, and arguing is the game.
 - Bigger questions need more turns. A serious one might take five.
+
+### Timer and failing (decided 2026-12-31)
+
+- Each question has a big countdown, starting at 20 seconds, in the spirit of *Queers in Love at the End of the World*.
+- If the countdown runs out before they agree, the round fails, and every later question gets 5 seconds less (never under 5).
+- Three failed rounds and the game is over.
+- Numbers live in `CONFIG` at the top of `app/game.js`.
 - The text can be too small to read from the hose, so the near player has to read it aloud. They can also misreport it.
 
 ### A full session [proposal]
@@ -69,7 +75,7 @@ const input = {
 
 The game uses only the *change* in `turns`, never its absolute value, because the encoder restarts from zero at power-on.
 
-Simulator: mouse left/right is the hose, scroll wheel is the valve.
+Simulator: mouse left/right (or arrow keys) is the hose. Holding the mouse button, Space or ↑ turns the valve clockwise at 1 turn per second, and ↓ or Backspace turns it back. For two people on one laptop, one moves the mouse and the other holds Space.
 
 ### Serial messages
 
@@ -117,7 +123,7 @@ const QUESTIONS = [
 
 ### Milestones
 
-1. **Consensus test:** simulator, three placeholder questions, ring fill and drain. *Done when two people can play and disagree on one laptop.*
+1. **Consensus test:** simulator, placeholder questions (Chinese for now), ring fill and drain, countdown and three strikes. *Done when two people can play and disagree on one laptop.*
 2. **Full session:** idle, photo, questions, result, reset.
 3. **Hardware:** Arduino Uno input, calibration screen. *Done when unplugging and reconnecting USB recovers by itself.*
 4. **Kiosk:** Pi starts straight into the game. *Done when it runs a day unattended and survives losing power.*
