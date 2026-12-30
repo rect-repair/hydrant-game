@@ -104,6 +104,18 @@ rsync -av --delete app/ viola@hydrant.local:~/hydrant/app/ && ssh viola@hydrant.
 
 **Not on the same Wi-Fi:** the owner has Tailscale on the Mac and has reached the Pi through it: Tailscale into the Mac, then `ssh viola@hydrant.local` from there. Options for later, not set up: install Tailscale on the Pi, or let the Pi use the Mac's VPN as an HTTP proxy for git and apt.
 
+### Wi-Fi
+
+The game runs offline. Wi-Fi is only for SSH and deploys.
+
+Saved networks (NetworkManager, all autoconnect): the owner's home Wi-Fi and the two Cedar networks. Passwords: ask the owner. Add another while you have SSH:
+
+```sh
+sudo nmcli connection add type wifi con-name "NAME" ifname wlan0 ssid "NAME" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "PASSWORD"
+```
+
+Without SSH, at the Pi: plug in a USB keyboard, press Ctrl+Alt+F2, log in as `viola`, run `sudo nmtui`, then press Ctrl+Alt+F1 to return to the game.
+
 ### Debug
 
 ```sh
