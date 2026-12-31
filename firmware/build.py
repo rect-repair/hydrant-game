@@ -3,14 +3,17 @@ import argparse,base64,hashlib,json,os,subprocess,tempfile
 from pathlib import Path
 
 ap=argparse.ArgumentParser()
-ap.add_argument('target',choices=['s3','uno','r4'])
+ap.add_argument('target',choices=['s3','uno','r4','s3n16'])
 ap.add_argument('revision')
 ap.add_argument('output',type=Path)
 args=ap.parse_args()
-s3=args.target=='s3'
+s3=args.target in ['s3','s3n16']
 fqbn=('esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=4M,PSRAM=disabled'
       if s3 else 'arduino:avr:uno')
 if args.target=='r4': fqbn='arduino:renesas_uno:unor4wifi'
+if args.target=='s3n16':
+    fqbn=('esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,'
+          'PartitionScheme=app3M_fat9M_16MB,PSRAM=disabled')
 source=Path('firmware/hydrant/hydrant.ino').read_text()
 pack={'board':args.target,'revision':args.revision,'fqbn':fqbn,'images':{}}
 def image(offset,path):
@@ -22,20 +25,31 @@ with tempfile.TemporaryDirectory() as tmp:
     sketch=Path(tmp)/'hydrant'
     sketch.mkdir()
     out=Path(tmp)/'bin'
-    if args.target=='r4':
+    def compile_sketch(folder):
         subprocess.run([os.environ.get('CLI','arduino-cli'),'compile','--jobs','4','--fqbn',fqbn,
-                        '--output-dir',str(out),'firmware/r4_lights'],check=True)
+                        '--output-dir',str(out),str(folder)],check=True)
+    def esp_parts(name):
+        ota=Path.home()/'.arduino15/packages/esp32/hardware/esp32/2.0.17/tools/partitions/boot_app0.bin'
+        return [image(0,out/(name+'.ino.bootloader.bin')),image(0x8000,out/(name+'.ino.partitions.bin')),
+                image(0xe000,ota),image(0x10000,out/(name+'.ino.bin'))]
+    if args.target=='r4':
+        compile_sketch('firmware/r4_lights')
         pack['images']['lights']=[image(0x4000,out/'r4_lights.ino.bin')]
-    for mode,value in [('stick','true'),('pot','false')]:
+        compile_sketch('firmware/r4_wifi_light')
+        binary=out/'r4_wifi_light.ino.bin'
+        assert binary.read_bytes().count(b'HYDRANT:____________')==1
+        pack['images']['wifi']=[image(0x4000,binary)]
+    if args.target=='s3n16':
+        compile_sketch('firmware/s3_wifi_light')
+        pack['images']['wifi']=esp_parts('s3_wifi_light')
+    modes=[] if args.target=='s3n16' else [('stick','true'),('pot','false')]
+    for mode,value in modes:
         key='const bool USE_JOYSTICK = true;'
         assert source.count(key)==1
         (sketch/'hydrant.ino').write_text(source.replace(key,key.replace('true',value)))
-        subprocess.run([os.environ.get('CLI','arduino-cli'),'compile','--jobs','4','--fqbn',fqbn,
-                        '--output-dir',str(out),str(sketch)],check=True)
+        compile_sketch(sketch)
         if s3:
-            ota=Path.home()/'.arduino15/packages/esp32/hardware/esp32/2.0.17/tools/partitions/boot_app0.bin'
-            parts=[image(0,out/'hydrant.ino.bootloader.bin'),image(0x8000,out/'hydrant.ino.partitions.bin'),
-                   image(0xe000,ota),image(0x10000,out/'hydrant.ino.bin')]
+            parts=esp_parts('hydrant')
         elif args.target=='r4':
             parts=[image(0x4000,out/'hydrant.ino.bin')]
         else:

@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [s3, uno, r4]
+        board: [s3, uno, r4, s3n16]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
       - uses: arduino/setup-arduino-cli@v2
       - run: |
           arduino-cli core update-index
-          if [ "${{ matrix.board }}" = s3 ]; then
+          if [ "${{ matrix.board }}" = s3 ] || [ "${{ matrix.board }}" = s3n16 ]; then
             python3 -m pip install pyserial==3.5
             idx=https://espressif.github.io/arduino-esp32/package_esp32_index.json
             arduino-cli core update-index --additional-urls "$idx"
