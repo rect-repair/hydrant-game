@@ -17,17 +17,21 @@ export async function importPack(file,board) {
     requireOk(data,'压缩包中没有所选板型的固件');
   }
   const pack=JSON.parse(new TextDecoder().decode(data));
-  for(const mode of board==='r4'?['lights','pot','stick']:['pot','stick']) await check(pack,board,mode);
+  const modes=board==='s3n16'?['wifi']:board==='r4'?['lights','pot','stick']:['pot','stick'];
+  if(board==='r4'&&pack.images?.wifi)modes.push('wifi');
+  for(const mode of modes)await check(pack,board,mode);
   return pack;
 }
 export async function check(pack,board,mode) {
   requireOk(pack.board===board && /^[0-9a-f]{40}$/.test(pack.revision),'版本或板型不符');
-  const esp=board==='s3';
+  const n16=board==='s3n16',esp=board==='s3'||n16;
+  if(n16)requireOk(mode==='wifi'&&pack.fqbn==='esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=disabled','需要 S3 N16R8 专用固件');
+  if(mode==='wifi')requireOk(n16||board==='r4','此板型没有无线测试程序');
   const r4=board==='r4';
   if(r4)requireOk(pack.fqbn==='arduino:renesas_uno:unor4wifi','需要 UNO R4 WiFi 固件');
   const offsets=r4?[0x4000]:esp?[0,0x8000,0xe000,0x10000]:[0];
   const images=pack.images[mode];
-  requireOk(images.length===offsets.length);
+  requireOk(Array.isArray(images)&&images.length===offsets.length,'当前固件包没有此测试程序，请恢复内置版本');
   return Promise.all(images.map(async (img,i)=>{
     const data=atob(img.data);
     requireOk(data.length>0 && img.offset===offsets[i] && img.offset+data.length<=(offsets[i+1]||0x150000));
@@ -35,13 +39,14 @@ export async function check(pack,board,mode) {
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     requireOk(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===img.sha256,'固件校验失败');
     if(esp && (i===0||i===3)) requireOk(bytes[0]===233&&bytes[12]===9&&bytes[13]===0,'固件与 ESP32-S3 不符');
+    if(n16&&(i===0||i===3))requireOk(bytes[2]===2&&(bytes[3]>>4)===4,'固件不符合 16 MB DIO 配置');
     if(r4)validateR4(bytes);
     else if(!esp) parseHex(data);
     return {address:img.offset,data};
   }));
 }
 
-export async function writeS3(port,files,progress) {
+export async function writeS3(port,files,progress,n16=false) {
   const transport=new Transport(port,false);
   const loader=new ESPLoader({transport,baudrate:115200,romBaudrate:115200,
     terminal:{clean(){},write(){},writeLine(){}}});
@@ -51,6 +56,10 @@ export async function writeS3(port,files,progress) {
     requireOk(loader.chip.CHIP_NAME==='ESP32-S3','芯片不是 ESP32-S3，已停止写入');
     if(loader.chip.postConnect) await loader.chip.postConnect(loader);
     await loader.runStub();
+    if(n16){
+      progress(2,'检查 16 MB Flash');
+      requireOk(await loader.getFlashSize()===16384,'未识别为 16 MB Flash，已停止写入，请核对板型和串口');
+    }
     const sizes=files.map(f=>f.data.length), total=sizes.reduce((a,b)=>a+b,0);
     await loader.writeFlash({
       fileArray:files,flashMode:'keep',flashSize:'keep',flashFreq:'keep',

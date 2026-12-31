@@ -4,12 +4,21 @@
 <main>
 <div class="title"><div><div class="micro">HYDRANT &nbsp; / &nbsp; TEST BENCH</div><h1 id="heading">点阵测试</h1></div><div class="hgroup"><span id="status" role="status">未连接</span><button id="demo">模拟测试</button><button class="black" id="connect">连接串口</button></div></div>
 <section class="panel settings">
-<label>开发板<select id="board"><option value="r4">Arduino UNO R4 WiFi</option><option value="s3">ESP32-S3</option><option value="uno">Arduino Uno R3</option></select></label>
-<label>测试程序<select id="mode"><option id="lightOption" value="lights">板载点阵</option><option value="stick">街机摇杆</option><option value="pot">电位计</option></select></label>
+<label>开发板<select id="board"><option value="r4">Arduino UNO R4 WiFi</option><option value="s3n16">ESP32-S3 N16R8</option><option value="s3">ESP32-S3 · 通用</option><option value="uno">Arduino Uno R3</option></select></label>
+<label>测试程序<select id="mode"><option id="lightOption" value="lights">板载点阵</option><option id="wifiOption" value="wifi">手机 WiFi 调光</option><option id="stickOption" value="stick">街机摇杆</option><option id="potOption" value="pot">电位计</option></select></label>
 <div class="ver"><div>固件版本 <button id="versions">切换</button></div><a id="version" target="_blank" rel="noopener">读取中</a></div>
 <button class="red" id="flash" disabled><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 13V3M5 8l5-5 5 5M3 12v5h14v-5"/></svg>烧录固件</button>
 </section>
 <div id="notice" role="status">首次使用请先烧录固件。已烧录的板子可以直接连接串口。</div><progress hidden id="progress" max="100"></progress>
+<section class="panel" id="phonePanel" hidden>
+<div class="phoneStart"><div class="micro" id="wifiTitle"></div>
+<h2>1　烧录并连接串口</h2>
+<p id="wifiDesc"></p><strong id="telemetry" role="status">等待板子回传</strong><p id="wifiHelp"></p></div>
+<div><h2>2　手机扫码连热点</h2><div class="qr" id="joinCode">连接串口后显示</div>
+<code id="wifiName"></code><div>密码　<code id="passcode">—</code></div></div>
+<div><h2>3　扫码打开控制页</h2><div class="qr" id="pageCode"></div><code>http://192.168.4.1/</code>
+<div>提示无互联网时，选择保持连接</div></div>
+</section>
 <section class="panel" id="lightsPanel">
 <div id="matrix" role="img" aria-label="点阵预览"></div>
 <div class="lightControls"><div class="micro">UNO R4 WiFi &nbsp; / &nbsp; 12 × 8</div>

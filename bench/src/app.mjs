@@ -1,9 +1,10 @@
+import {phoneSetup,useKey,queryKey,showReading,clearKey,personalizeR4} from './phone.mjs';
 import {filters,isR4,writeR4} from './r4.mjs';
 import {check, importPack,writeS3,writeUno} from './flash.mjs';
 const $=s=>document.getElementById(s),repo='https://github.com/rect-repair/hydrant-game';
-const board=()=>$('board').value, mode=()=>$('mode').value, esp=()=>board()==='s3', stick=()=>mode()==='stick';
+const board=()=>$('board').value, mode=()=>$('mode').value, n16=()=>board()==='s3n16',esp=()=>board()==='s3'||n16(),wifi=()=>mode()==='wifi', stick=()=>mode()==='stick';
 const r4=()=>board()==='r4',lights=()=>r4()&&mode()==='lights';
-const label=()=>r4()?'Arduino UNO R4 WiFi':esp()?'ESP32-S3':'Arduino Uno R3';
+const label=()=>n16()?'ESP32-S3 N16R8':r4()?'Arduino UNO R4 WiFi':esp()?'ESP32-S3':'Arduino Uno R3';
 let pack,session=null,sim=false,busy=false,paused=false,logs=[],series=[],times=[],last=null,min=1024,max=-1,offset=0,calStart=null,simTime=0,loadId=0;
 const storeKey=()=> 'hydrant-v1-'+board();
 let calibration={};
@@ -41,7 +42,8 @@ function controls(){
   for(const b of patternButtons)b.disabled=busy||!lights()||(!sim&&(!session||!received));
   const active=!!session||sim;
   for(const s of ['board','mode','versions'])$(s).disabled=busy||active;
-  $('flash').disabled=busy||active||!pack;
+  $('flash').disabled=busy||active||!pack?.images?.[mode()];
+  $('demo').hidden=wifi();
   $('connect').disabled=busy||sim;
   $('connect').textContent=session?'断开串口':'连接串口';
   $('demo').disabled=busy||!!session;
@@ -50,15 +52,23 @@ function controls(){
 }
 function config(){
   $('lightOption').disabled=$('lightOption').hidden=!r4();
-  if(!r4()&&mode()==='lights')$('mode').value='stick';
-  $('lightsPanel').hidden=!lights();$('sensors').hidden=lights();
+  $('wifiOption').disabled=$('wifiOption').hidden=!(r4()||n16());
+  for(const id of ['stickOption','potOption'])$(id).disabled=$(id).hidden=n16();
+  if(n16())$('mode').value='wifi';
+  else if(!r4()&&(mode()==='lights'||wifi()))$('mode').value='stick';
+  $('phonePanel').hidden=!wifi();clearKey();
+  $('lightsPanel').hidden=!lights();$('sensors').hidden=lights()||wifi();
   $('heading').textContent=lights()?'点阵测试':'传感器监测';
   note(lights()?'只需 USB-C 数据线，无需连接 WiFi 或传感器。首次使用请点「烧录固件」，会覆盖板上原程序。':'请选择与实体板一致的固件。已烧录的板子可以直接连接串口。');
+  if(wifi()){
+    $('heading').textContent='手机 WiFi 调光';
+    note('首次使用请先烧录，再连接串口读取热点密码。手机不需要安装 App。');
+  }
   $('pinDir').textContent=esp()?(stick()?'IO4 · IO5':'IO1'):(stick()?'D4 · D5':'A0');
   $('pinWheel').textContent=esp()?'IO6 · IO7':'D2 · D3';
   $('dirTitle').textContent=stick()?'摇杆方向':'水带角度';
   try{calibration=JSON.parse(localStorage.getItem(storeKey())||'{}')}catch{calibration={}}
-  reset();if(pack?.board!==board())loadPack()
+  reset();if(pack?.board!==board())loadPack();else if(!pack.images?.[mode()])note('此版本没有所选程序，请在「切换」中恢复内置版本。',true)
 }
 function showPack(p,source){
   pack=p;$('version').textContent=source+' · '+p.revision.slice(0,7);
@@ -82,6 +92,7 @@ function modal(title,html,action,fn){
 }
 $('cancel').onclick=$('close').onclick=()=>$('modal').close();
 $('guide').onclick=()=>{
+  if(wifi())return modal(label()+' · 手机调光','<p>只接 USB 数据线，移除外接线和其他供电。'+(n16()?'优先用靠近串口芯片的 UART 口。若连接超时，按住 BOOT，点按 RST，再松开 BOOT 后重试。烧录结束后松开 BOOT，点按 RST。':'烧录后等待约 10 秒，板上出现爱心。')+'</p><p>点「连接串口」读取本机热点密码。手机先扫码连热点，再扫第二个码打开控制页。提示无网络时保持连接。热点可用期间，连入的设备都能控制灯光。测试后断电即可关闭热点。</p>');
   if(lights())return modal('UNO R4 WiFi · 点阵测试','<p>用 USB-C 数据线直连电脑，关闭其他串口软件。选择「板载点阵」，点「烧录固件」，核对板型并选择对应的串口。</p><p>看到点阵上的爱心一大一小跳动后，点「连接串口」，再点「笑脸」。网页收到板子的回传才会更新图案。</p><p>若未出现端口，请换数据线或 USB 口。超时可快速按两次 RESET 后重试。请勿用 ESP32-S3 模式烧录此板。</p>');
   const pins=esp()?['IO4','IO5','IO1','IO6','IO7','3.3 V']:['D4','D5','A0','D2','D3','5 V'];
   modal(label()+' 接线指南','<p>先只插 USB 数据线。烧录后点击「连接串口」，观察是否每秒收到约 50 行数据。接线前断电。</p>'+
@@ -93,7 +104,7 @@ $('versions').onclick=()=>{
   modal('固件版本','<p>网页内置已编译的测试版。新版本由 <a target="_blank" rel="noopener" href="'+repo+'/actions/workflows/hydrant-build.yml">GitHub Actions</a> 编译。登录 GitHub，选择成功的运行，下载 hydrant-'+board()+'，在这里导入 ZIP 或解压后的 JSON。</p><p>只使用本项目可信的构建包。导入只在本次页面有效，不会立即写入开发板。</p><input type="file" id="file" accept=".zip,.json"><button id="restore">恢复内置版本</button><p id="warn"></p>','导入',async()=>{
     const f=$('file').files[0]; if(!f){$('warn').textContent='请先选择固件包';return}
     const id=++loadId;
-    try{const p=await importPack(f,board());if(id!==loadId||!$('modal').open)return;showPack(p,'导入');$('modal').close();note('固件包已校验。请核对版本后再烧录。')}catch(e){$('warn').textContent=msg(e)}
+    try{const p=await importPack(f,board());if(id!==loadId||!$('modal').open)return;await check(p,board(),mode());showPack(p,'导入');$('modal').close();note('固件包已校验。请核对版本后再烧录。')}catch(e){$('warn').textContent=msg(e)}
   });
   $('restore').onclick=()=>{$('modal').close();loadPack();note('已切回网页内置固件。')}
 };
@@ -103,7 +114,7 @@ function serialOK(){
 }
 $('flash').onclick=()=>{
   if(!serialOK())return;
-  modal('确认烧录 · '+label(),'<p>'+ (lights()?'板载点阵 · 跳动爱心':(stick()?'街机摇杆':'电位计')+' + 编码器')+'　/　'+pack.revision.slice(0,7)+'</p><p><b>将覆盖板上的原程序。'+(esp()?'也会改写引导程序和分区表，原数据可能丢失。':'')+'</b> 确认已备份，断开执行器，写入过程中不要拔线。</p><p>'+(esp()?'仅适用于 ≥ 4 MB、支持 DIO 的通用 ESP32-S3 测试板。请勿用于 OPI Flash、启用安全启动或闪存加密的设备。':r4()?'仅适用于 Arduino UNO R4 WiFi。通过 USB 写入 RA4M1 主控。':'仅适用于 Arduino Uno R3，ATmega328P + Optiboot。')+'</p><label class="check"><input type="checkbox" id="ack">我已核对板型，允许覆盖原程序</label>','选择串口并烧录',()=>{if($('ack').checked){$('modal').close();flash()}});
+  modal('确认烧录 · '+label(),'<p>'+ (wifi()?'手机 WiFi 调光':lights()?'板载点阵 · 跳动爱心':(stick()?'街机摇杆':'电位计')+' + 编码器')+'　/　'+pack.revision.slice(0,7)+'</p><p><b>将覆盖板上的原程序。'+(esp()?'也会改写引导程序和分区表，原数据可能丢失。':'')+'</b> 确认已备份，断开执行器，写入过程中不要拔线。</p><p>'+(n16()?'仅用于支持 DIO 的 16 MB ESP32-S3 裸板，使用 GPIO48，可选 GPIO38。禁止用于 OPI Flash、启用安全启动或闪存加密的设备。':esp()?'仅适用于 ≥ 4 MB、支持 DIO 的通用 ESP32-S3 测试板。请勿用于 OPI Flash、启用安全启动或闪存加密的设备。':r4()?'仅适用于 Arduino UNO R4 WiFi。通过 USB 写入 RA4M1 主控。':'仅适用于 Arduino Uno R3，ATmega328P + Optiboot。')+'</p><label class="check"><input type="checkbox" id="ack">我已核对板型，允许覆盖原程序</label>','选择串口并烧录',()=>{if($('ack').checked){$('modal').close();flash()}});
   $('accept').disabled=true;$('ack').onchange=()=>$('accept').disabled=!$('ack').checked;
 };
 async function flash(){
@@ -113,17 +124,19 @@ async function flash(){
     const port=await choosePort();
     window.addEventListener('beforeunload',guard);
     const files=await check(pack,board(),mode());
+    if(wifi()&&r4())personalizeR4(files);
     status('烧录中','sim');
     $('progress').hidden=false;
-    const outcome=await (r4()?writeR4:esp()?writeS3:writeUno)(port,files,(n,s)=>{$('progress').value=n;note(s+'　'+n+'% · 请勿拔线')});
+    const outcome=await (r4()?writeR4:esp()?writeS3:writeUno)(port,files,(n,s)=>{$('progress').value=n;note(s+'　'+n+'% · 请勿拔线')},n16());
     const result=outcome?.verified===false?'写入结束，当前引导程序未提供回读校验':'烧录并校验成功';
     append(result+' · '+label()+' '+pack.revision.slice(0,7));
-    note(result+(lights()?'。看到板上爱心跳动后，点「连接串口」试试笑脸。':'。请点按 RESET / EN，然后「连接串口」查看数据。'));
+    note(result+(wifi()?(n16()?'。松开 BOOT，点按 RST，再点「连接串口」获取热点密码。':'。等约 10 秒，再点「连接串口」获取热点密码。'):lights()?'。看到板上爱心跳动后，点「连接串口」试试笑脸。':'。请点按 RESET / EN，然后「连接串口」查看数据。'));
   }catch(e){note(msg(e)+(e.name==='NotFoundError'?'':'。关闭其他串口软件，按「接线指南」检查后重试。'),true);append(msg(e))}
   finally{window.removeEventListener('beforeunload',guard);busy=false;$('progress').hidden=true;status('未连接');controls()}
 }
 function reset(){
   received=0;simPattern='H';simBig=1;
+  if(wifi())phoneSetup(n16());
   if(lights())display('H',1,sim?'模拟':session?'等待回传':'预览');
   last=null;times=[];series=[];min=1024;max=-1;offset=0;calStart=null;
   $('ang').textContent=$('cnt').textContent=$('direction').textContent=$('turns').textContent='—';
@@ -133,8 +146,23 @@ function reset(){
   controls()
 }
 function sample(line){
-  append(line);
+  if(!line.includes('apKey'))append(line);
   let d;try{d=JSON.parse(line)}catch{return}
+  if(wifi()){
+    if(d?.apKey){
+      if(received&&useKey(d.apKey))note('手机先扫左侧热点码，再扫右侧控制页码。保持开发板供电。');
+      return;
+    }
+    if(!d?.wifi){if(d?.matrix||Number.isInteger(d?.ang))note('板上仍在运行其他程序。请先断开串口，烧录手机 WiFi 调光。',true);return}
+    if(d.wifi==='starting'){status('热点启动中','sim');return}
+    if(!showReading(d,n16())){
+      clearKey();status('请检查','sim');note('请核对固件和板型。启动状态 · '+d.wifi,true);return;
+    }
+    if(!received)note('热点已启动，正在通过 USB 读取密码。');
+    received=performance.now();status('热点已就绪','live');
+    if(session)queryKey(session.port).catch(()=>note('读取密码失败，请重连串口。',true));
+    return;
+  }
   if(lights()){
     if(!['H','S','O'].includes(d?.matrix)||![0,1].includes(d.big))return;
     const first=!received;received=performance.now();
@@ -151,6 +179,9 @@ function sample(line){
 }
 function render(){
   const now=performance.now();
+  if(wifi()&&session&&received&&now-received>4200){
+    received=0;clearKey();status('回传中断','sim');$('telemetry').textContent='等待新数据';note('USB 回传中断，请检查串口。手机已连接时可继续测试。')
+  }
   if(lights()&&session&&received&&now-received>2200){
     received=0;status('数据中断','sim');$('lightState').textContent='回传中断 · 上次画面';controls()
   }
@@ -253,4 +284,7 @@ marks('ring',60,i=>'<path d="M150 8v'+(i%5?4:9)+'" stroke="#aeb1b4" stroke-width
 marks('spokes',5,i=>'<g transform="rotate('+i*72+' 150 85)"><path d="M150 88L150 33" stroke="#a92615" stroke-width="15"/><path d="M150 85L150 30" stroke="#f04829" stroke-width="12"/></g>');
 $('board').onchange=()=>{if(r4())$('mode').value='lights';config()};
 $('mode').onchange=config;
-config();append('就绪 · 连接设备或点击「模拟测试」');render();setInterval(render,70);
+const start=new URLSearchParams(location.search);
+if(start.get('board')==='s3n16')$('board').value='s3n16';
+if(start.get('board')==='r4'&&start.get('mode')==='wifi'){$('board').value='r4';$('mode').value='wifi'}
+config();append('就绪 · 请按所选程序的说明连接设备');render();setInterval(render,70);

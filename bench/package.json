@@ -1,1 +1,1 @@
-{"name":"hydrant-bench","private":true,"dependencies":{"esptool-js":"0.5.7","esbuild":"0.25.11","fflate":"0.8.2","spark-md5":"3.0.2"}}
+{"name":"hydrant-bench","private":true,"dependencies":{"esbuild":"0.25.11","esptool-js":"0.5.7","fflate":"0.8.2","qrcode-generator":"2.0.4","spark-md5":"3.0.2"}}

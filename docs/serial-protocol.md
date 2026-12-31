@@ -4,7 +4,7 @@
 
 **给游戏开发者**　树莓派从 USB 串口持续读取 `ang` 和 `cnt`，再转换成游戏使用的 `select`、`turns` 和 `connected`。先在上位机配置与固件一致的输入模式。**串口数据里没有模式标记，不能凭 512 判断水带居中。**
 
-**For the Pi client** — Open one USB serial port at 115200 baud, 8N1. Read one JSON object per line at about 50 Hz. Configure joystick or potentiometer explicitly. Use signed count differences for valve motion and rebase on reconnect. The R4 matrix test is a separate sketch.
+**For the Pi client** — Open one USB serial port at 115200 baud, 8N1. Read one JSON object per line at about 50 Hz. Configure joystick or potentiometer explicitly. Use signed count differences for valve motion and rebase on reconnect. USB matrix and phone lighting tests run separate sketches and do not emit game input.
 
 ## 1. 选择程序
 
@@ -14,6 +14,7 @@
 |---|---|---|---|
 | 街机摇杆 `stick` | Uno R3、UNO R4 WiFi、ESP32-S3 | 左中右三档和阀门计数 | 无需发送指令 |
 | 电位计 `pot` | 同上 | 连续位置和阀门计数 | 无需发送指令 |
+| 手机 WiFi 调光 `wifi` | S3 N16R8 专用包、UNO R4 WiFi | 各自的热点、灯光和诊断状态 | USB 配对，手机在局域网控制 |
 | 板载点阵 `lights` | 仅 UNO R4 WiFi | 图案状态 | 单字节 `H`、`S`、`O` |
 
 USB 数据线直接连接开发板和主机。运行时无需网络或 GitHub。调试台和游戏应轮流使用同一个端口，切换前先断开串口。ESP32-S3 使用本项目构建时可选 USB-UART 或原生 USB 串口，选一路即可。
@@ -86,11 +87,31 @@ USB 数据线直接连接开发板和主机。运行时无需网络或 GitHub。
 
 `big` 是整数，仅在爱心模式解释为 1 大、0 小。回报表示固件当前选择的图案，不能直接测量 LED 是否发光。看到 `matrix` 却收不到 `ang` 和 `cnt` 时，请烧录传感器程序。传感器程序不处理点阵命令。
 
-## 5. 联调清单
+## 5. 手机 WiFi 调光诊断
+
+[烧录和连接步骤](../bench/README.md) · [S3 固件](../firmware/s3_wifi_light/) · [R4 固件](../firmware/r4_wifi_light/)
+
+独立调光测试保留 USB 串口 115200，约每秒一行，改变灯光时也会回传。游戏应忽略这些行。下例为两种不同设备的消息。
+
+```json
+{"wifi":"ready","level":30,"color":"B","pin":48,"taps":0,"driver":true}
+```
+
+```json
+{"wifi":"ready","level":2,"pattern":"H"}
+```
+
+- S3 的 `level` 为 0–100。颜色 R、G、B、W 对应红、绿、蓝、白。引脚为 48 或 38。按键次数 `taps` 在重启时清零。`driver` 只表示驱动调用结果，无法证明灯已发光。
+- R4 的 `level` 为 0–4，每级 25%。H、S、F 对应爱心、笑脸、全屏。开机先报 `starting`。两板均等 `wifi` 为 `ready` 再读取配对信息。若显示 `ap_error` 请检查供电与 WiFi 模块。
+- 调试台通过 USB 发送 ASCII `HYDRANT?` 加一个 LF。板子返回含 `apKey` 的一行 JSON，勿写入日志。S3 生成随机密码并尝试保存到本机 NVS。R4 由网页烧录器在写入前填入随机密码，直接烧录未配置的 R4 模板会返回 `key_error`。
+- 手机连接热点后访问 `http://192.168.4.1/`。两板均通过 `GET /state` 获取灯光状态。S3 控制示例为 `POST /set?l=30&c=B&p=48`，R4 为 `POST /set/2H`。控制请求附带 `X-Hydrant: light`，本地网页已处理。控制页不提供远程烧录。
+
+## 6. 联调清单
 
 | 检查项 | 验收方式 | 当前进度 |
 |---|---|---|
-| 三种板型构建 | [GitHub Actions](https://github.com/rect-repair/hydrant-game/actions/runs/52807148195) 编译通过 | 已通过 |
+| 手机 WiFi 调光 | 验证热点、手机控制、灯光实效及 S3 按键次数 | [四个固件包已编译](https://github.com/rect-repair/hydrant-game/actions/runs/52932960896)，待实板验证 |
+| 原三种板型构建 | [GitHub Actions](https://github.com/rect-repair/hydrant-game/actions/runs/52807148195) 编译通过 | 已通过 |
 | UNO R4 WiFi 点阵 | USB 烧录后观察板上图案，用调试台切换图案并检查回传 | 已反馈实板测试成功 |
 | 摇杆与电位计 | 分别刷入两版，检查三档切换、中心和收纳值 | [桌面模拟](../firmware/tests/uno_test.cpp)通过，待填实测值 |
 | 阀门 | 记录三次顺时针一圈差值，反转检查回位误差 | 已模拟正反计数，待实测转速及方向 |

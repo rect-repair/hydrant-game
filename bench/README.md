@@ -4,6 +4,22 @@
 
 桌面 Chrome 或 Edge 独立窗口打开调试台。可先点「模拟测试」，此时不会连接或写入开发板。退出模拟，选择板型和测试程序，核对版本后点「烧录固件」。每次烧录会覆盖旧程序，S3 还会写入引导程序和分区表。请使用已备份且允许改写的测试板。
 
+## 独立测试 · 手机 WiFi 调光
+
+1. 开发板只接一根 USB 数据线。选 [ESP32-S3 N16R8](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16) 或 [UNO R4 WiFi](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=r4&mode=wifi)，核对程序为「手机 WiFi 调光」。先备份原程序和数据。S3 写入会替换引导程序和分区表。
+2. 点击「烧录固件」。S3 优先选 UART 桥接口，若不能进入下载模式，按住 BOOT，点按 RST，再松开 BOOT 重试。烧完松开 BOOT 并点按 RST。R4 等约 10 秒，出现爱心。
+3. 在电脑点「连接串口」，选相同设备，等热点密码和二维码出现。用手机先扫热点码，提示没有互联网时保持连接，再扫控制页码或打开 `http://192.168.4.1/`。如果手机要求允许访问本地网络，确认所连设备后允许。
+4. 只在受控环境测试。二维码含热点密码，勿转发。连入热点的任何客户端都能控制灯。测试后断电，或刷回所需的其他程序。此固件不发送游戏输入。
+
+| 目标 | WiFi 名称 | 验证动作 |
+|---|---|---|
+| [S3 N16R8](../firmware/s3_wifi_light/) | Hydrant-S3 | 默认蓝色 30%。试红、绿、蓝、白和 0–100% 滑块。每个通道最高取 96/255，亮度百分比相对本次测试上限。短按 BOOT 切换关灯和 30%，检查按键次数。 |
+| [UNO R4 WiFi](../firmware/r4_wifi_light/) | Hydrant-Light | 默认 50% 爱心。试五档亮度和三种图案，观察点阵和 L 灯。电源灯常亮。 |
+
+N16R8 版仅适用支持 DIO 的 16 MB ESP32-S3，采用 16 MB 分区，调光不使用 PSRAM。网页先检查芯片及 Flash 容量。不要用于 OPI Flash、开启安全启动或闪存加密的设备。切勿将 UNO 的 5 V 信号接到 S3 的 GPIO。
+
+灯光不变时先看网页的 BOOT 次数。能增加表示手机能读到板子。仅在裸板无外接线时，从 GPIO48 切换到 GPIO38 重试。不同底板的 RGB 走线与供电焊盘有差异，需核对实物电路图，不要盲目短接。参考 [乐鑫 DevKitC-1 版本区别](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html)。
+
 ## UNO R4 WiFi 点阵测试
 
 1. 只接 USB-C 数据线。关闭其他串口工具，无需接传感器或配置 WiFi。选择「Arduino UNO R4 WiFi」和「板载点阵」。
@@ -27,15 +43,15 @@
 | Arduino UNO R4 WiFi | D4、D5 | A0 | D2、D3 | 5 V |
 | Arduino Uno R3 | D4、D5 | A0 | D2、D3 | 5 V |
 
-S3 仅适用可用 DIO 的 ≥4 MB 通用板，按 4 MB 分区，PSRAM 关闭。不适用 OPI Flash、安全启动或闪存加密设备。检查具体板卡引脚是否已被占用。S3 的电位计固定端接 3V3 和 GND，禁止接入 5V 信号或 Uno 版上拉。编码器须先确认实际型号与输出电压。
+S3 通用传感器版仅适用可用 DIO 的 ≥4 MB 通用板，按 4 MB 分区，PSRAM 关闭。不适用 OPI Flash、安全启动或闪存加密设备。检查具体板卡引脚是否已被占用。S3 的电位计固定端接 3V3 和 GND，禁止接入 5V 信号或 Uno 版上拉。编码器须先确认实际型号与输出电压。
 
 ## 固件来源与更新
 
-[GitHub Actions](https://github.com/rect-repair/hydrant-game/actions) 会在开发分支或 main 的固件文件更新后编译三种板型。每个包内含两种输入模式，R4 包另含点阵程序，保留 14 天。网页内置的是发布时核对的版本，不会静默更换。切换版本时，仅导入本仓库可信构建的 hydrant-r4、hydrant-s3 或 hydrant-uno ZIP。校验和验证传输完整性，不能证明未知固件的来源。
+[GitHub Actions](https://github.com/rect-repair/hydrant-game/actions) 会在开发分支或 main 的固件文件更新后编译四个包，保留 14 天。Uno、通用 S3 和 R4 包都有两种传感器模式。R4 另含 USB 点阵与 WiFi 调光。S3 N16R8 专用包仅含 WiFi 调光。网页内置的是发布时核对的版本，不会静默更换。切换版本时，仅导入本仓库可信构建的 hydrant-r4、hydrant-s3n16、hydrant-s3 或 hydrant-uno ZIP。校验和验证传输完整性，不能证明未知固件的来源。
 
 ## 开发
 
-从工作流下载三份 ZIP，将 r4.json、s3.json 和 uno.json 解压到 bench/dist。进入 bench 目录，用 Node.js 22+ 运行：
+从工作流下载四份 ZIP，将 s3n16.json、r4.json、s3.json 和 uno.json 解压到 bench/dist。进入 bench 目录，用 Node.js 22+ 运行：
 
 ```sh
 npm ci
