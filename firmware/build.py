@@ -43,6 +43,8 @@ with tempfile.TemporaryDirectory() as tmp:
     if args.target=='s3n16':
         compile_sketch('firmware/s3_wifi_light')
         pack['images']['wifi']=esp_parts('s3_wifi_light')
+        compile_sketch('firmware/amica_pot')
+        pack['images']['pot']=esp_parts('amica_pot')
     if args.target=='amica':
         compile_sketch('firmware/amica_pot')
         pack['images']['pot']=[image(0,out/'amica_pot.ino.bin')]
