@@ -9,11 +9,22 @@
 [打开 ESP8266 专用烧录页](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=amica) · [固件源码](../firmware/amica_pot/) · [编译记录](https://github.com/rect-repair/hydrant-game/actions/runs/52947604581)
 
 1. 拔掉 USB。以轴朝向自己、三个焊脚朝下为准。左端接 GND，中间滑动端接板上 A0，右端通过 22 kΩ 串联电阻接 3V3。不要接 5V、VIN、GPIO4、D4 或 SD 引脚。面向元件，USB 朝右时 A0 在下排最左端。按丝印逐一复核。
-2. 用 Micro-USB 数据线连接。选择 NodeMCU Amica 和「B5K 角度与转向」。允许覆盖原程序时再烧录，选择 CP2102 对应的串口。网页核对 ESP8266 和 4 MB 闪存。若连不上，按住 FLASH，点按 RST，松开 FLASH 后重试。
+2. 用 Micro-USB 数据线连接。选择 NodeMCU Amica 和「B5K 角度与转向」。允许覆盖原程序时再烧录，选择 CP2102 对应的串口。网页核对 ESP8266 和 4 MB 闪存。若连不上，见下方手动模式。
 3. 烧录后点按 RST，点击「连接串口」。面向轴端，逆时针转到左端，等数值稳定后点「记录左端」。顺时针转到右端，停稳后点「记录右端」。两次读数至少相差 50。把总行程改为实测值或规格书标出的有效角度。暂用 270° 时只可作估算。
 4. 向左转一点、停住、向右转回去，检查转向和角度。两端数值递减时网页也会校正方向。换板或换接线后重新校准。校准只存在当前浏览器。没有接线时可点「模拟测试」预览。
 
 [裸芯片 ADC](https://arduino-esp8266.readthedocs.io/en/latest/reference.html#analog-input) 量程为 0–1 V。[标准 NodeMCU 1.0](https://arduino-esp8266.readthedocs.io/en/latest/boards.html#nodemcu-1-0-esp-12e-module) 在 A0 上带有 220 kΩ / 100 kΩ 分压。初测采用 22 kΩ 串在电源和 5 kΩ 电位计之间，标称输出最高约 0.61 V，标准板预期约 0–195。仅在确认板载分压后，才可换用 1 kΩ 串在同一位置以提高分辨率，并重新校准。未实测的板子不要向 A0 直接送 3.3 V。
+
+### 看得到 CP2102，烧录却提示 Failed to connect with the device
+
+能选中 CP2102 只表示电脑识别了 USB 转串口芯片。此报错发生在 ESP8266 握手期间，本次尚未写入。调试台的「连接串口」只用来读运行中的测试程序，无法让芯片进入下载模式。
+
+1. 先断开串口并关闭占用它的其他页面或程序。拔掉 USB，把电位计和所有外接线移除，再用 USB 数据线直连裸板。
+2. 打开[手动烧录入口](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=amica&reset=manual)，点击「烧录固件」。确认勾选「手动进入下载模式」，确认允许覆盖后选择本板的 CP2102。
+3. 等网页弹出按键提示，再按住 FLASH，短按并松开 RST。等一秒后松开 FLASH，点击「已按完，继续烧录」。手动模式仅在开串口后释放控制线，不再自动复位进入下载模式。写入期间不要按键或拔线。
+4. 成功后点按 RST，点「连接串口」。检查是否收到含 pot、ang、cnt、dir 的消息，未接电位计时角度无效。断电后按接线表重新接线并校准。
+
+如果依然没有应答，核对拔插时出现的端口，再换数据线和 USB 口。进阶诊断时，可在支持 74880 波特的串口工具中按 RST 观察启动日志。boot mode:(1,x) 表示进入下载模式，(3,x) 表示运行闪存程序。再次烧录前关闭该工具。参考[乐鑫启动模式说明](https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/boot-mode-selection.html)。
 
 ## 独立测试 · 手机 WiFi 调光
 

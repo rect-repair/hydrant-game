@@ -49,16 +49,44 @@ export async function check(pack,board,mode) {
   }));
 }
 
-export async function writeEsp(port,files,progress,target) {
+// In esptool-js 0.5.7 a timed-out read can remain queued and consume
+// the next SYNC reply. Reuse that same pending read on the next attempt.
+export class AmicaTransport extends Transport {
+  async connect(baud,options){
+    await super.connect(baud,options);
+    if(this.manual){
+      await this.device.setSignals({dataTerminalReady:false,requestToSend:false});
+      await this.manual();
+    }
+  }
+  async *readLoop(timeout){
+    if(!this.reader)return;
+    this.pending??=this.reader.read().catch(error=>({error}));
+    let id;
+    const deadline=new Promise(resolve=>{id=setTimeout(()=>resolve(null),timeout)});
+    let result;
+    try{result=await Promise.race([this.pending,deadline])}
+    finally{clearTimeout(id)}
+    if(!result)return;
+    this.pending=null;
+    if(result.error)throw result.error;
+    if(!result.done&&result.value)yield result.value;
+  }
+}
+
+export async function writeEsp(port,files,progress,target,manual=null) {
   const amica=target==='amica',n16=target==='s3n16';
-  const transport=new Transport(port,false);
+  const transport=amica?new AmicaTransport(port,false):new Transport(port,false);
+  if(amica)transport.manual=manual;
   const loader=new ESPLoader({transport,baudrate:115200,romBaudrate:115200,
     terminal:{clean(){},write(){},writeLine(){}}});
   try {
     progress(1,'识别芯片');
-    await loader.detectChip();
+    if(amica && manual)await loader.connect('no_reset',2,true);
+    else await loader.detectChip();
     const name=amica?'ESP8266':'ESP32-S3';
     requireOk(loader.chip.CHIP_NAME===name,'芯片不是 '+name+'，已停止写入');
+    if(amica)progress(1,'已识别 ESP8266，正在加载烧录工具');
     if(loader.chip.postConnect) await loader.chip.postConnect(loader);
     await loader.runStub();
     if(amica){

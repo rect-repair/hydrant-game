@@ -123,3 +123,40 @@ assert.equal(reading({...data,ang:1023},backward).limit,true);
 assert.equal(reading({...data,pot:0},forward),null);
 assert.equal(reading(data,{...forward,left:185}),null);
 console.log('Amica firmware, endpoints, reversal, motion, clamping and invalid samples passed');
+
+import {AmicaTransport,writeEsp} from './src/flash.mjs';
+function mockAmicaPort(){
+  let rx;
+  const steps=[];
+  const port={steps,getInfo:()=>({usbVendorId:0x10c4,usbProductId:0xea60}),
+    async open(){steps.push('open')},
+    async setSignals(s){steps.push([s.dataTerminalReady,s.requestToSend])},
+    async close(){steps.push('close')},
+    readable:new ReadableStream({start(c){rx=c}}),
+    receive(b){rx.enqueue(new Uint8Array(b))},
+    writable:new WritableStream({write(p){
+      const op=p[2];
+      steps.push(op);
+      // Return eight ROM SYNC packets, then report a different chip.
+      const reply=[192,1,op,2,0,op===8?1:9,0,0,0,0,0,192];
+      port.receive(Array(op===8?8:1).fill(reply).flat());
+    }})
+  };
+  return port;
+}
+const retryPort=mockAmicaPort(),tr=new AmicaTransport(retryPort,false);
+await tr.connect(115200);
+assert.equal((await tr.newRead(1,5)).length,0);
+retryPort.receive([79,75]);
+assert.deepEqual([...await tr.newRead(2,100)],[79,75]);
+tr.reader.releaseLock();await tr.disconnect();
+const testPort=mockAmicaPort();
+await assert.rejects(()=>writeEsp(testPort,[],()=>{},'amica',async()=>{
+  testPort.steps.push('manual');
+  testPort.receive([42]);
+}),/芯片不是 ESP8266/);
+assert.deepEqual(testPort.steps,['open',[false,false],'manual',8,10,'close']);
+const cancelPort=mockAmicaPort();
+await assert.rejects(()=>writeEsp(cancelPort,[],()=>{},'amica',async()=>{throw Error('cancelled')}),/cancelled/);
+assert.deepEqual(cancelPort.steps,['open',[false,false],'close']);
+console.log('Manual Amica reset, delayed RX, SYNC, wrong chip rejection, cancellation and port cleanup passed');
