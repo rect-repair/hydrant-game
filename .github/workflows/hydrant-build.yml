@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [s3, uno, r4, s3n16]
+        board: [s3, uno, r4, s3n16, amica]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +26,12 @@ jobs:
             idx=https://espressif.github.io/arduino-esp32/package_esp32_index.json
             arduino-cli core update-index --additional-urls "$idx"
             arduino-cli core install esp32:esp32@2.0.17 --additional-urls "$idx"
+          elif [ "${{ matrix.board }}" = amica ]; then
+            g++ -std=c++11 firmware/tests/amica_test.cpp -o /tmp/amica-test
+            /tmp/amica-test
+            idx=https://arduino.esp8266.com/stable/package_esp8266com_index.json
+            arduino-cli core update-index --additional-urls "$idx"
+            arduino-cli core install esp8266:esp8266@3.1.2 --additional-urls "$idx"
           elif [ "${{ matrix.board }}" = r4 ]; then
             arduino-cli core install arduino:renesas_uno@1.6.0
           else

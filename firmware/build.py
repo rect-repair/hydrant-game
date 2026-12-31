@@ -3,13 +3,14 @@ import argparse,base64,hashlib,json,os,subprocess,tempfile
 from pathlib import Path
 
 ap=argparse.ArgumentParser()
-ap.add_argument('target',choices=['s3','uno','r4','s3n16'])
+ap.add_argument('target',choices=['s3','uno','r4','s3n16','amica'])
 ap.add_argument('revision')
 ap.add_argument('output',type=Path)
 args=ap.parse_args()
 s3=args.target in ['s3','s3n16']
 fqbn=('esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=4M,PSRAM=disabled'
       if s3 else 'arduino:avr:uno')
+if args.target=='amica': fqbn='esp8266:esp8266:nodemcuv2:eesz=4M2M'
 if args.target=='r4': fqbn='arduino:renesas_uno:unor4wifi'
 if args.target=='s3n16':
     fqbn=('esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,'
@@ -42,7 +43,10 @@ with tempfile.TemporaryDirectory() as tmp:
     if args.target=='s3n16':
         compile_sketch('firmware/s3_wifi_light')
         pack['images']['wifi']=esp_parts('s3_wifi_light')
-    modes=[] if args.target=='s3n16' else [('stick','true'),('pot','false')]
+    if args.target=='amica':
+        compile_sketch('firmware/amica_pot')
+        pack['images']['pot']=[image(0,out/'amica_pot.ino.bin')]
+    modes=[] if args.target in ['s3n16','amica'] else [('stick','true'),('pot','false')]
     for mode,value in modes:
         key='const bool USE_JOYSTICK = true;'
         assert source.count(key)==1
