@@ -4,12 +4,43 @@
 <main>
 <div class="title"><div><div class="micro">HYDRANT &nbsp; / &nbsp; TEST BENCH</div><h1 id="heading">点阵测试</h1></div><div class="hgroup"><span id="status" role="status">未连接</span><button id="demo">模拟测试</button><button class="black" id="connect">连接串口</button></div></div>
 <section class="panel settings">
-<label>开发板<select id="board"><option value="r4">Arduino UNO R4 WiFi</option><option value="s3n16">ESP32-S3 N16R8</option><option value="s3">ESP32-S3 · 通用</option><option value="uno">Arduino Uno R3</option></select></label>
+<label>开发板<select id="board"><option value="r4">Arduino UNO R4 WiFi</option><option value="amica">NodeMCU Amica · ESP8266</option><option value="s3n16">ESP32-S3 N16R8</option><option value="s3">ESP32-S3 · 通用</option><option value="uno">Arduino Uno R3</option></select></label>
 <label>测试程序<select id="mode"><option id="lightOption" value="lights">板载点阵</option><option id="wifiOption" value="wifi">手机 WiFi 调光</option><option id="stickOption" value="stick">街机摇杆</option><option id="potOption" value="pot">电位计</option></select></label>
 <div class="ver"><div>固件版本 <button id="versions">切换</button></div><a id="version" target="_blank" rel="noopener">读取中</a></div>
 <button class="red" id="flash" disabled><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M10 13V3M5 8l5-5 5 5M3 12v5h14v-5"/></svg>烧录固件</button>
 </section>
 <div id="notice" role="status">首次使用请先烧录固件。已烧录的板子可以直接连接串口。</div><progress hidden id="progress" max="100"></progress>
+<div id="potPanel" hidden>
+<section class="panel knobCard">
+<div class="head"><h2>旋钮角度</h2><span class="tag">B5K · A0</span></div>
+<div class="knobFace"><svg viewBox="0 0 260 201" role="img" aria-label="电位计位置">
+<g id="pTicks"></g>
+<circle cx="130" cy="120" r="80" fill="#e5e6e7"/>
+<circle cx="130" cy="117" r="78" fill="#202225"/>
+<circle cx="130" cy="117" r="68" fill="#303337" stroke="#52565a"/>
+<g id="pNeedle"><path d="M130 45V67" stroke="#ff5439" stroke-linecap="round" stroke-width="7"/></g>
+</svg><strong id="pAngle">—</strong></div>
+<div class="sub"><span>0°</span><span id="pFlag">预估 · 请先记录两端</span><span id="pLimit">270°</span></div>
+<div class="potRead"><b id="pMotion">等待数据</b><code>ADC <b id="pRaw">—</b></code></div>
+</section>
+<section class="panel potSettings">
+<div class="head"><h2>行程校准</h2><span class="tag" id="pCal">待校准</span></div>
+<label>总行程（度）<input type="number" id="pTravel" min="1" max="360" value="270" step="any"></label>
+<p>B5K 表示阻值规格。暂按 270° 估算，可填入实际有效行程。</p>
+<div class="potEnds"><button id="pBegin" disabled>记录左端</button><button id="pEnd" disabled>记录右端</button>
+<code id="pLeft"></code><code id="pRight"></code></div>
+<p id="pHelp" role="status"></p>
+<button id="pRestore">清除校准</button>
+</section>
+<section class="panel potWires">
+<div class="head"><h2>断电接线</h2><span class="tag">ESP8266</span></div>
+<div><i></i>左脚 · 棕线<b>GND</b></div>
+<div><i></i>中脚 · 绿线<b>A0</b></div>
+<div><i></i>右脚 · 红线<b>串 22 kΩ 接 3V3</b></div>
+<p>正面朝上，USB 口朝右，A0 在下排最左端。绿线不要接 GPIO4、D4 或 SD 引脚。</p>
+<p>先用 22 kΩ 限压。请勿接 VIN 或 5V。更多说明见「接线指南」。</p>
+</section>
+</div>
 <section class="panel" id="phonePanel" hidden>
 <div class="phoneStart"><div class="micro" id="wifiTitle"></div>
 <h2>1　烧录并连接串口</h2>

@@ -8,7 +8,7 @@ const licenses=['esptool-js','pako','spark-md5','fflate','atob-lite','tslib'].ma
 const allLicenses=licenses+'\n\nqrcode-generator\n'+read('qr-license.txt','utf8');
 write('dist/credits.txt',allLicenses);
 const get=name=>read('dist/'+name,'utf8');
-const data=Object.fromEntries(['uno','s3','r4','s3n16'].map(b=>[b,JSON.parse(get(b+'.json'))]));
+const data=Object.fromEntries(['uno','s3','r4','s3n16','amica'].map(b=>[b,JSON.parse(get(b+'.json'))]));
 const js='window.bundledPacks='+JSON.stringify(data)+';\n'+get('app.js');
 const html=get('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+get('style.css')+'</style>')
   .replace('<script type="module" src="app.js"></script>','')

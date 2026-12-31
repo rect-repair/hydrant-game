@@ -4,6 +4,17 @@
 
 桌面 Chrome 或 Edge 独立窗口打开调试台。可先点「模拟测试」，此时不会连接或写入开发板。退出模拟，选择板型和测试程序，核对版本后点「烧录固件」。每次烧录会覆盖旧程序，S3 还会写入引导程序和分区表。请使用已备份且允许改写的测试板。
 
+## NodeMCU Amica · B5K 独立测试
+
+[打开 ESP8266 专用烧录页](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=amica) · [固件源码](../firmware/amica_pot/) · [编译记录](https://github.com/rect-repair/hydrant-game/actions/runs/52947604581)
+
+1. 拔掉 USB。以轴朝向自己、三个焊脚朝下为准。左端接 GND，中间滑动端接板上 A0，右端通过 22 kΩ 串联电阻接 3V3。不要接 5V、VIN、GPIO4、D4 或 SD 引脚。面向元件，USB 朝右时 A0 在下排最左端。按丝印逐一复核。
+2. 用 Micro-USB 数据线连接。选择 NodeMCU Amica 和「B5K 角度与转向」。允许覆盖原程序时再烧录，选择 CP2102 对应的串口。网页核对 ESP8266 和 4 MB 闪存。若连不上，按住 FLASH，点按 RST，松开 FLASH 后重试。
+3. 烧录后点按 RST，点击「连接串口」。面向轴端，逆时针转到左端，等数值稳定后点「记录左端」。顺时针转到右端，停稳后点「记录右端」。两次读数至少相差 50。把总行程改为实测值或规格书标出的有效角度。暂用 270° 时只可作估算。
+4. 向左转一点、停住、向右转回去，检查转向和角度。两端数值递减时网页也会校正方向。换板或换接线后重新校准。校准只存在当前浏览器。没有接线时可点「模拟测试」预览。
+
+[裸芯片 ADC](https://arduino-esp8266.readthedocs.io/en/latest/reference.html#analog-input) 量程为 0–1 V。[标准 NodeMCU 1.0](https://arduino-esp8266.readthedocs.io/en/latest/boards.html#nodemcu-1-0-esp-12e-module) 在 A0 上带有 220 kΩ / 100 kΩ 分压。初测采用 22 kΩ 串在电源和 5 kΩ 电位计之间，标称输出最高约 0.61 V，标准板预期约 0–195。仅在确认板载分压后，才可换用 1 kΩ 串在同一位置以提高分辨率，并重新校准。未实测的板子不要向 A0 直接送 3.3 V。
+
 ## 独立测试 · 手机 WiFi 调光
 
 1. 开发板只接一根 USB 数据线。选 [ESP32-S3 N16R8](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16) 或 [UNO R4 WiFi](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=r4&mode=wifi)，核对程序为「手机 WiFi 调光」。先备份原程序和数据。S3 写入会替换引导程序和分区表。
@@ -47,11 +58,11 @@ S3 通用传感器版仅适用可用 DIO 的 ≥4 MB 通用板，按 4 MB 分区
 
 ## 固件来源与更新
 
-[GitHub Actions](https://github.com/rect-repair/hydrant-game/actions) 会在开发分支或 main 的固件文件更新后编译四个包，保留 14 天。Uno、通用 S3 和 R4 包都有两种传感器模式。R4 另含 USB 点阵与 WiFi 调光。S3 N16R8 专用包仅含 WiFi 调光。网页内置的是发布时核对的版本，不会静默更换。切换版本时，仅导入本仓库可信构建的 hydrant-r4、hydrant-s3n16、hydrant-s3 或 hydrant-uno ZIP。校验和验证传输完整性，不能证明未知固件的来源。
+[GitHub Actions](https://github.com/rect-repair/hydrant-game/actions) 会在开发分支或 main 的固件文件更新后编译五个包，保留 14 天。Uno、通用 S3 和 R4 包都有两种传感器模式。R4 另含 USB 点阵与 WiFi 调光。S3 N16R8 专用包仅含 WiFi 调光。Amica 专用包仅含 B5K 测试。网页内置的是发布时核对的版本，不会静默更换。切换版本时，仅导入本仓库可信构建的 hydrant-amica、hydrant-r4、hydrant-s3n16、hydrant-s3 或 hydrant-uno ZIP。校验和验证传输完整性，不能证明未知固件的来源。
 
 ## 开发
 
-从工作流下载四份 ZIP，将 s3n16.json、r4.json、s3.json 和 uno.json 解压到 bench/dist。进入 bench 目录，用 Node.js 22+ 运行：
+从工作流下载五份 ZIP，将 amica.json、s3n16.json、r4.json、s3.json 和 uno.json 解压到 bench/dist。进入 bench 目录，用 Node.js 22+ 运行：
 
 ```sh
 npm ci

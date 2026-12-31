@@ -17,7 +17,7 @@ export async function importPack(file,board) {
     requireOk(data,'压缩包中没有所选板型的固件');
   }
   const pack=JSON.parse(new TextDecoder().decode(data));
-  const modes=board==='s3n16'?['wifi']:board==='r4'?['lights','pot','stick']:['pot','stick'];
+  const modes=board==='amica'?['pot']:board==='s3n16'?['wifi']:board==='r4'?['lights','pot','stick']:['pot','stick'];
   if(board==='r4'&&pack.images?.wifi)modes.push('wifi');
   for(const mode of modes)await check(pack,board,mode);
   return pack;
@@ -25,6 +25,8 @@ export async function importPack(file,board) {
 export async function check(pack,board,mode) {
   requireOk(pack.board===board && /^[0-9a-f]{40}$/.test(pack.revision),'版本或板型不符');
   const n16=board==='s3n16',esp=board==='s3'||n16;
+  const amica=board==='amica';
+  if(amica)requireOk(mode==='pot'&&pack.fqbn==='esp8266:esp8266:nodemcuv2:eesz=4M2M','需要 NodeMCU 1.0 电位计固件');
   if(n16)requireOk(mode==='wifi'&&pack.fqbn==='esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=disabled','需要 S3 N16R8 专用固件');
   if(mode==='wifi')requireOk(n16||board==='r4','此板型没有无线测试程序');
   const r4=board==='r4';
@@ -40,22 +42,32 @@ export async function check(pack,board,mode) {
     requireOk(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')===img.sha256,'固件校验失败');
     if(esp && (i===0||i===3)) requireOk(bytes[0]===233&&bytes[12]===9&&bytes[13]===0,'固件与 ESP32-S3 不符');
     if(n16&&(i===0||i===3))requireOk(bytes[2]===2&&(bytes[3]>>4)===4,'固件不符合 16 MB DIO 配置');
-    if(r4)validateR4(bytes);
+    if(amica)requireOk(bytes.length>4096&&bytes.length<=0x100000&&bytes[0]===0xe9&&bytes[2]===2&&(bytes[3]>>4)===4&&bytes[4096]===0xe9,'需要 ESP8266 4 MB DIO 镜像');
+    else if(r4)validateR4(bytes);
     else if(!esp) parseHex(data);
     return {address:img.offset,data};
   }));
 }
 
-export async function writeS3(port,files,progress,n16=false) {
+export async function writeEsp(port,files,progress,target) {
+  const amica=target==='amica',n16=target==='s3n16';
   const transport=new Transport(port,false);
   const loader=new ESPLoader({transport,baudrate:115200,romBaudrate:115200,
     terminal:{clean(){},write(){},writeLine(){}}});
   try {
     progress(1,'识别芯片');
     await loader.detectChip();
-    requireOk(loader.chip.CHIP_NAME==='ESP32-S3','芯片不是 ESP32-S3，已停止写入');
+    const name=amica?'ESP8266':'ESP32-S3';
+    requireOk(loader.chip.CHIP_NAME===name,'芯片不是 '+name+'，已停止写入');
     if(loader.chip.postConnect) await loader.chip.postConnect(loader);
     await loader.runStub();
+    if(amica){
+      progress(2,'检查 4 MB Flash');
+      // esptool-js 0.5.7 marks absent ESP8266 DLEN registers with 0.
+      // Its SPI helper expects null to select the combined USR1 register.
+      if(loader.chip.SPI_MOSI_DLEN_OFFS===0)loader.chip.SPI_MOSI_DLEN_OFFS=null;
+      requireOk(await loader.getFlashSize()===4096,'未识别为 4 MB Flash，已停止写入，请核对板型和串口');
+    }
     if(n16){
       progress(2,'检查 16 MB Flash');
       requireOk(await loader.getFlashSize()===16384,'未识别为 16 MB Flash，已停止写入，请核对板型和串口');
@@ -67,7 +79,7 @@ export async function writeS3(port,files,progress,n16=false) {
       calculateMD5Hash:data=>SparkMD5.hashBinary(data),
       reportProgress(i,written,length) {
         const n=sizes.slice(0,i).reduce((a,b)=>a+b,0)+sizes[i]*written/length;
-        progress(3+Math.floor(95*n/total),'写入并校验 · '+(i+1)+' / 4');
+        progress(3+Math.floor(95*n/total),'写入并校验 · '+(i+1)+' / '+files.length);
       }
     });
     try { await loader.after('hard_reset'); } catch { /* native USB may re-enumerate */ }
