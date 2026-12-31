@@ -11,6 +11,23 @@
 constexpr uint8_t kFirst = 1;
 constexpr uint8_t kSecond = 2;
 PotMotion second;
+
+// Temporary valve substitute. BOOT is active low after normal startup.
+// Send the held state on every frame so the game can time its own ring.
+constexpr uint8_t kBootPin = 0;
+constexpr uint32_t kDebounceMs = 25;
+bool bootHeld = false;
+
+void sampleBoot(uint32_t now) {
+  static bool candidate = false;
+  static uint32_t changedAt = 0;
+  const bool pressed = digitalRead(kBootPin) == LOW;
+  if (pressed != candidate) {
+    candidate = pressed;
+    changedAt = now;
+  }
+  if (now - changedAt >= kDebounceMs) bootHeld = candidate;
+}
 #elif defined(ARDUINO_ESP8266_NODEMCU_ESP12E)
 constexpr uint8_t kFirst = A0;
 #else
@@ -36,12 +53,14 @@ void samplePots(uint32_t now) {
   pot.update(readPot(kFirst), now);
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
   second.update(readPot(kSecond), now);
+  sampleBoot(now);
 #endif
 }
 
 void setup() {
   Serial.begin(115200);
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
+  pinMode(kBootPin, INPUT_PULLUP);
   Serial0.begin(115200);
   analogReadResolution(10);
   analogSetPinAttenuation(kFirst, ADC_11db);
@@ -60,10 +79,10 @@ void loop() {
     sentAt = now;
     // No encoder on this test fixture. dir is the sign of ADC motion.
 #if defined(CONFIG_IDF_TARGET_ESP32S3)
-    char frame[88];
+    char frame[96];
     const int len = snprintf(frame, sizeof(frame),
-      "{\"pot\":1,\"ang\":%d,\"cnt\":0,\"dir\":%d,\"ang2\":%d,\"dir2\":%d}\r\n",
-      pot.value, pot.direction, second.value, second.direction);
+      "{\"pot\":1,\"ang\":%d,\"cnt\":0,\"dir\":%d,\"ang2\":%d,\"dir2\":%d,\"boot\":%d}\r\n",
+      pot.value, pot.direction, second.value, second.direction, bootHeld ? 1 : 0);
     if (len > 0 && len < int(sizeof(frame))) {
       Serial0.write((const uint8_t*)frame, len);
       if (Serial && Serial.availableForWrite() >= len)

@@ -45,8 +45,10 @@ USB 数据线直接连接开发板和主机。运行时无需网络或 GitHub。
 [调试台](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16&mode=pot) · [接线](../bench/README.md) · [固件](../firmware/amica_pot/amica_pot.ino)
 
 ```json
-{"pot":1,"ang":621,"cnt":0,"dir":1,"ang2":395,"dir2":-1}
+{"pot":1,"ang":621,"cnt":0,"dir":1,"ang2":395,"dir2":-1,"boot":0}
 ```
+
+[BOOT 临时确认版](../bench/Hydrant-BOOT.html)只用于 ESP32-S3 双路 B5K 测试。板子正常启动后，GPIO0 上的 BOOT 键按下时每帧发送 `boot:1`，松开时发送 `boot:0`，消抖时间为 25 ms。`cnt` 仍为 0。旧版固件没有 `boot` 字段，需重新编译并刷入本分支的 `firmware/amica_pot`。ESP8266 的消息格式保持不变。
 
 115200、8N1，约每 20 ms 一行。USB-UART 与原生 USB CDC 任选一路。每 5 ms 对两路 ADC1 各取样，取中位数再平滑。GPIO1 对应 `ang` 和 `dir`，GPIO2 对应 `ang2` 和 `dir2`。角度字段保存 0–1023 的读数。变化量累计达到 3 个计数更新方向，−1 表示读数减小，+1 表示增大，约 180 ms 没有明显变化后返回 0。两路独立，悬空通道必须忽略。
 

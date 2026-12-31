@@ -1,8 +1,11 @@
-import {initPot,showPot,inputData} from './pot.mjs';
+import {initPot,showPot,inputData,bootHoldMs} from './pot.mjs';
+import bootGame from '../Hydrant-BOOT.html';
 import {phoneSetup,useKey,queryKey,showReading,clearKey,personalizeR4} from './phone.mjs';
 import {filters,isR4,writeR4} from './r4.mjs';
 import {check, importPack,writeEsp,writeUno} from './flash.mjs';
 const $=s=>document.getElementById(s),repo='https://github.com/rect-repair/hydrant-game';
+// Keep the tested game available even in a standalone offline bench.
+$('bootGame').href='data:text/html;charset=utf-8;base64,'+bootGame;
 const board=()=>$('board').value, mode=()=>$('mode').value, n16=()=>board()==='s3n16',esp=()=>board()==='s3'||n16(),wifi=()=>mode()==='wifi', stick=()=>mode()==='stick';
 const amica=()=>board()==='amica',b5k=()=>amica()||(n16()&&mode()==='pot');
 const r4=()=>board()==='r4',lights=()=>r4()&&mode()==='lights';
@@ -76,7 +79,7 @@ function config(){
   }
   if(n16()&&b5k()){
     $('heading').textContent='电位计测试';
-    note('B5K 双路测试 · 先烧录，再点「连接串口」。一个旋钮先接 GPIO1，GPIO2 可留空。');
+    note('B5K 双路测试 · 选择接线对应的 GPIO。正常启动后，按住 BOOT 约 1 秒检查确认环。');
   }
   $('pinDir').textContent=esp()?(stick()?'IO4 · IO5':'IO1'):(stick()?'D4 · D5':'A0');
   $('pinWheel').textContent=esp()?'IO6 · IO7':'D2 · D3';
@@ -221,7 +224,8 @@ function sample(line){
       return;
     }
     if(!last&&!sim)note(n16()?'已收到两路数据。选择绿线所接引脚，依次记录左端和右端。未接的通道请忽略。':'已收到 A0 数据。面向旋钮，依次记录最左和最右两个位置。');
-    last={...d,t:performance.now()};return;
+    const t=performance.now();
+    last={...d,t,holdMs:bootHoldMs(last,d.boot,t)};return;
   }
   if(!d||!Number.isInteger(d.ang)||d.ang<0||d.ang>1023||!Number.isSafeInteger(d.cnt))return;
   const now=performance.now(),diff=last?d.cnt-last.cnt:0;
@@ -314,7 +318,7 @@ setInterval(()=>{if(!sim)return;simTime+=.02;
     const pos=t<3?t/3:t<4?1:t<7?(7-t)/3:0;
     const dir=t<3?1:t<4?0:t<7?-1:0;
     const frame={pot:1,ang:Math.round((n16()?1023:195)*pos),cnt:0,dir};
-    if(n16()){frame.ang2=1023-frame.ang;frame.dir2=-dir}
+    if(n16()){frame.ang2=1023-frame.ang;frame.dir2=-dir;frame.boot=t>=2.8&&t<4.2?1:0}
     sample(JSON.stringify(frame));
     return;
   }

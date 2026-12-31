@@ -22,6 +22,13 @@
 </svg><strong id="pAngle">—</strong></div>
 <div class="sub"><span>0°</span><span id="pFlag">预估 · 请先记录两端</span><span id="pLimit">270°</span></div>
 <div class="potRead"><b id="pMotion">等待数据</b><code>ADC <b id="pRaw">—</b></code></div>
+<div id="pBoot" hidden>
+  <svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke-width="4" aria-hidden="true">
+    <circle cx="20" cy="20" r="17" stroke="#e5e6e7"/>
+    <circle id="pBootRing" cx="20" cy="20" r="17" pathLength="1000" stroke="var(--red)" stroke-dasharray="1000" stroke-dashoffset="1000" transform="rotate(-90 20 20)"/>
+  </svg>
+  <div><b>BOOT 确认</b><div id="pBootState" role="status">等待按键数据</div></div>
+</div>
 </section>
 <section class="panel potSettings">
 <div class="head"><h2>行程校准</h2><span class="tag" id="pCal">待校准</span></div>
@@ -39,6 +46,7 @@
 <div><i></i>右脚 · 红线<b>3V3</b></div>
 <p>天线朝上，右排 RX 下方依次是 1 和 2。一个旋钮只接一个信号脚，切换到对应输入查看。</p>
 <p>未接的输入会浮动。请勿接 5V。右端提前满量程时，可在红线上串入 1 kΩ 再校准。</p>
+<p><a id="bootGame" download="Hydrant-BOOT.html">下载树莓派测试游戏</a><br>临时用 BOOT 长按 1 秒代替编码器转三圈。打开游戏前先断开调试台串口。</p>
 </section>
 <section class="panel potWires" id="amicaWires">
 <div class="head"><h2>断电接线</h2><span class="tag">ESP8266</span></div>

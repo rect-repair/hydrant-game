@@ -8,6 +8,14 @@ export function inputData(d,channel){
   if(!validPair(d.ang2,d.dir2))return null;
   return channel===1?d:{...d,ang:d.ang2,dir:d.dir2};
 }
+// Count fresh S3 frames only. After a gap, require a release before rearming.
+// null means no valid BOOT data yet, or still waiting for the first release.
+export function bootHoldMs(prev,boot,t){
+  if(boot===0)return 0;
+  if(boot!==1||prev?.holdMs==null||t-prev.t>250)return null;
+  if(prev.boot===0)return 0;
+  return Math.min(1000,prev.holdMs+Math.min(60,Math.max(0,t-prev.t)));
+}
 const valid=c=>c&&[c.left,c.right].every(n=>Number.isInteger(n)&&n>=0&&n<=1023)
  && Math.abs(c.left-c.right)>=50 && Number.isFinite(c.travel)&&c.travel>=1&&c.travel<=360;
 
@@ -46,7 +54,7 @@ export function initPot(mock,channel=0){
   pin=channel;
   key=pin?'hydrant-s3n16-GPIO'+pin+'-v1':'hydrant-amica-A0-v1';
   standard={left:0,right:pin?1023:195,travel:270};
-  $('pPins').hidden=$('s3Wires').hidden=!pin;
+  $('pBoot').hidden=$('pPins').hidden=$('s3Wires').hidden=!pin;
   $('pAmica').hidden=$('amicaWires').hidden=!!pin;
   if(pin){
     $('pSignal').textContent='GPIO'+pin;
@@ -87,6 +95,17 @@ export function showPot(frame,stale){
   const c=sim?standard:saved||standard;
   const r=reading(d,c);
   live=r&&!stale?d:null;
+  if(pin){
+    const lost=stale||(live&&performance.now()-live.t>250);
+    const ms=lost?0:live?.holdMs??0;
+    $('pBootRing').setAttribute('stroke-dashoffset',1000-ms);
+    const state=lost?'信号中断':!live?'等待按键数据':
+      ![0,1].includes(live.boot)?'无按键数据，请核对固件':
+      !live.boot?'已松开 · 按住 1 秒':live.holdMs==null?'请先松开':
+      ms===1000?'已确认 · 请松开':'按住中';
+    const label=sim?'模拟 · '+state:state;
+    if($('pBootState').textContent!==label)$('pBootState').textContent=label;
+  }
   $('pBegin').disabled=!live||sim;
   $('pEnd').disabled=!live||!stage||sim;
   $('pRaw').textContent=live?live.ang:'—';

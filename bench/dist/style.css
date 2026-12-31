@@ -52,3 +52,8 @@ footer a{font-size:13px} .sensor{display:flex;flex-direction:column}.instrument{
 #pPins button {border:none;min-height:30px;padding:0 10px;font-size:14px;border-radius:5px}
 #pPins button[aria-pressed=true] {background:#202123;color:#fff}
 .knobCard .head {flex-wrap:wrap}
+
+#pBoot{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+#pBoot svg{flex:none}
+#pBootState{font-size:14px;line-height:1.5;color:#515961}
+#bootGame{font-weight:600;color:#ac2817}

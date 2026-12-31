@@ -161,7 +161,7 @@ await assert.rejects(()=>writeEsp(cancelPort,[],()=>{},'amica',async()=>{throw E
 assert.deepEqual(cancelPort.steps,['open',[false,false],'close']);
 console.log('Manual Amica reset, delayed RX, SYNC, wrong chip rejection, cancellation and port cleanup passed');
 
-import {inputData,initPot,showPot} from './src/pot.mjs';
+import {inputData,initPot,showPot,bootHoldMs} from './src/pot.mjs';
 const s3PotImage=await check(phone,'s3n16','pot');
 assert.deepEqual(s3PotImage.map(f=>f.address),[0,32768,57344,65536]);
 assert.notEqual(s3PotImage[3].data,image[3].data);
@@ -175,10 +175,24 @@ assert.equal(inputData(data,1),null);
 assert.equal(inputData({...dual,ang2:1024},2),null);
 const prefs=new Map();
 globalThis.localStorage={getItem:k=>prefs.get(k),setItem:(k,v)=>prefs.set(k,v),removeItem:k=>prefs.delete(k)};
-for(const id of ['p1','p2','pNeedle'])ui[id]={setAttribute(){}};
+for(const id of ['p1','p2','pNeedle','pBootRing'])ui[id]={setAttribute(){}};
 initPot(false,1);
 ui.pTravel.valueAsNumber=270;
+assert.equal(ui.pBoot.hidden,false);
+assert.equal(bootHoldMs(null,1,0),null);
+let button={t:0,boot:0,holdMs:0};
+for(let t=20;t<=1020;t+=20){
+  button={t,boot:1,holdMs:bootHoldMs(button,1,t)};
+  assert.equal(button.holdMs,t-20);
+}
+assert.equal(bootHoldMs(button,1,1040),1000);
+assert.equal(bootHoldMs(button,0,1040),0);
+assert.equal(bootHoldMs(button,1,1400),null);
+assert.equal(bootHoldMs(button,undefined,1040),null);
+showPot({...dual,...button,t:performance.now()},false);
+assert.match(ui.pBootState.textContent,/已确认/);
 showPot(dual,false);
+assert.match(ui.pBootState.textContent,/核对固件/);
 assert.equal(ui.pMotion.textContent,'向右转');
 ui.pBegin.onclick();
 showPot({...dual,ang:910},false);ui.pEnd.onclick();
@@ -195,4 +209,5 @@ ui.p1.onclick();showPot(dual,false);assert.equal(ui.pAngle.textContent,'≈ 0.0�
 showPot(dual,true);assert.equal(ui.pMotion.textContent,'信号中断');assert(ui.pBegin.disabled);
 initPot(false,0);showPot(data,false);assert.equal(ui.pCal.textContent,'待校准');
 assert.equal(ui.pRight.textContent,195);
+assert.equal(ui.pBoot.hidden,true);
 console.log('Dual S3 ADC selection, independent endpoints, reversal, stale data, Amica and image tests passed');

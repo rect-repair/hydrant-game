@@ -4,15 +4,26 @@
 
 桌面 Chrome 或 Edge 独立窗口打开调试台。可先点「模拟测试」，此时不会连接或写入开发板。退出模拟，选择板型和测试程序，核对版本后点「烧录固件」。每次烧录会覆盖旧程序，S3 还会写入引导程序和分区表。请使用已备份且允许改写的测试板。
 
+## 2026-12-31 · 树莓派联调记录
+
+在树莓派 3B 的浏览器里打开 [Hydrant-BOOT.html](Hydrant-BOOT.html)，通过 USB 串口连接 ESP32-S3，已实测电位计选位置、板载 BOOT 键确认可以配合使用。今天先用长按 BOOT 约 1 秒、圆环填满的方式，临时代替编码器转三圈确认。实体编码器留待后续联调。
+
 ## ESP32-S3 N16R8 · B5K 双路测试
 
-[打开 S3 电位计测试](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16&mode=pot) · [与 Amica 共享的源码](../firmware/amica_pot/amica_pot.ino) · [编译记录](https://github.com/rect-repair/hydrant-game/actions/runs/52949777884)
+[打开 S3 电位计测试](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16&mode=pot) · [与 Amica 共享的源码](../firmware/amica_pot/amica_pot.ino) · [本分支的固件构建](https://github.com/rect-repair/hydrant-game/actions/workflows/hydrant-build.yml?query=branch%3Ahardware%2Funo-starter)
 
 1. 断电。面向轴端，焊脚朝下。左脚接 GND，中脚接 GPIO1，右脚接 3V3。第二只旋钮可共用 3V3 和 GND，中脚单独接 GPIO2。仅一只旋钮时，两个信号脚任选一个。禁止接 5V，不能将两路滑动端并在一起。
 2. 用一根 USB 数据线，优先选 UART 接口。选 ESP32-S3 N16R8、B5K 角度与转向。仅适用于支持 DIO、可改写的 16 MB 测试板。烧录将替换旧程序、引导和分区表。若连接超时，按住 BOOT，短按 RST，保持按住 BOOT 重试，识别芯片后松开。完成后松开所有按键并点按 RST。
 3. 点「连接串口」，选择同一设备。在角度表上选中实际接线的 GPIO。未接的通道可能有随机读数。切换查看不用重刷，移动接线前务必断电。
 4. 逆时针转到左端停稳，记录左端。顺时针转到右端停稳，记录右端。再转回中间，观察角度和左右转向。按实测行程修改默认 270°。两路分别校准，设置保存在当前浏览器。如果右端提前达到 1023，可在 3V3 与电位计右脚间串 1 kΩ 电阻，重新校准。两只旋钮应各自串电阻。
 5. 本程序只通过 USB 串口输出读数。WiFi 调光、通用摇杆和编码器是独立程序。S3 的 GPIO1、GPIO2 均属 [ADC1](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html)，本程序不占用摇杆的 GPIO4/5 或编码器的 GPIO6/7。
+
+### 用 BOOT 键临时确认答案
+
+1. 先连接串口。已能看到 `boot` 字段的板子可直接使用。若只有角度数据，可用本分支的 `firmware/amica_pot/amica_pot.ino` 和同目录的 `motion.h` 编译，或在调试台导入含 BOOT 改动的 `hydrant-s3n16` 固件包，选择 B5K 程序。正常启动时松开 BOOT。新版调试台会在角度表下显示按键和进度环。
+2. 关闭调试台串口和串口监视器。下载 [Hydrant-BOOT.html](Hydrant-BOOT.html) 后用桌面 Chromium 打开，点击「连接 ESP32」，选串口和接线对应的 GPIO。转动电位计到左右两端，分别记录端点。校准只在本次页面有效。
+3. 松开再按住 BOOT 约 1 秒开始游戏。转动电位计选择答案，保持位置并按住 BOOT 至圆环充满。提前松手会清零，确认后必须松手才能再次确认。
+4. 若本地文件无法使用串口，可在本目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，再访问 [本机测试页](http://127.0.0.1:8000/Hydrant-BOOT.html)。
 
 ## NodeMCU Amica · B5K 独立测试
 
