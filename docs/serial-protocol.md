@@ -12,6 +12,7 @@
 
 | 程序 | 适用开发板 | 下位机 → 树莓派或调试台 | 上位机 → 下位机 |
 |---|---|---|---|
+| [B5K 双路测试](../firmware/amica_pot/) `pot` | ESP32-S3 N16R8 | GPIO1 / GPIO2 的读数和方向，无编码器 | 无需发送指令 |
 | [B5K 独立测试](../firmware/amica_pot/) `pot` | NodeMCU Amica ESP8266 | A0 读数、变化方向，计数固定为 0 | 无需发送指令 |
 | 街机摇杆 `stick` | Uno R3、UNO R4 WiFi、ESP32-S3 | 左中右三档和阀门计数 | 无需发送指令 |
 | 电位计 `pot` | 同上 | 连续位置和阀门计数 | 无需发送指令 |
@@ -38,6 +39,18 @@ USB 数据线直接连接开发板和主机。运行时无需网络或 GitHub。
 - 数据没有时间戳、序号、校准值或传感器在线标记。持续收到合法数据只能说明板子在发送，不能证明传感器已经接好。空闲与未接的摇杆可能给出相同读数。
 
 ## 3. 转成游戏输入
+
+### ESP32-S3 N16R8 的 B5K 双路测试
+
+[调试台](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16&mode=pot) · [接线](../bench/README.md) · [固件](../firmware/amica_pot/amica_pot.ino)
+
+```json
+{"pot":1,"ang":621,"cnt":0,"dir":1,"ang2":395,"dir2":-1}
+```
+
+115200、8N1，约每 20 ms 一行。USB-UART 与原生 USB CDC 任选一路。每 5 ms 对两路 ADC1 各取样，取中位数再平滑。GPIO1 对应 `ang` 和 `dir`，GPIO2 对应 `ang2` 和 `dir2`。角度字段保存 0–1023 的读数。变化量累计达到 3 个计数更新方向，−1 表示读数减小，+1 表示增大，约 180 ms 没有明显变化后返回 0。两路独立，悬空通道必须忽略。
+
+`pot:1` 是测试帧标记，`cnt:0` 是占位值。游戏端需要阀门时忽略这类帧。角度和实际左右方向的换算与下方 Amica 示例相同，S3 每路默认端点为 0 和 1023。树莓派端应单独保存各路实测端点与总行程，网页切换通道和校准不会修改串口数据。
 
 ### NodeMCU Amica 的独立测试数据
 
@@ -123,6 +136,7 @@ USB 数据线直接连接开发板和主机。运行时无需网络或 GitHub。
 
 | 检查项 | 验收方式 | 当前进度 |
 |---|---|---|
+| ESP32-S3 N16R8 B5K | GPIO1、GPIO2 分别校准，核对方向和断线反馈 | [已编译](https://github.com/rect-repair/hydrant-game/actions/runs/52949777884)，模拟通过，待实测 |
 | NodeMCU Amica | 左右转、静止、记录两端并反接方向校准 | [已编译](https://github.com/rect-repair/hydrant-game/actions/runs/52947604581)，模拟通过，待实测 |
 | 手机 WiFi 调光 | 验证热点、手机控制、灯光实效及 S3 按键次数 | [四个固件包已编译](https://github.com/rect-repair/hydrant-game/actions/runs/52932960896)，待实板验证 |
 | 原三种板型构建 | [GitHub Actions](https://github.com/rect-repair/hydrant-game/actions/runs/52807148195) 编译通过 | 已通过 |

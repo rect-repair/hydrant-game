@@ -18,6 +18,7 @@ export async function importPack(file,board) {
   }
   const pack=JSON.parse(new TextDecoder().decode(data));
   const modes=board==='amica'?['pot']:board==='s3n16'?['wifi']:board==='r4'?['lights','pot','stick']:['pot','stick'];
+  if(board==='s3n16'&&pack.images?.pot)modes.push('pot');
   if(board==='r4'&&pack.images?.wifi)modes.push('wifi');
   for(const mode of modes)await check(pack,board,mode);
   return pack;
@@ -27,7 +28,7 @@ export async function check(pack,board,mode) {
   const n16=board==='s3n16',esp=board==='s3'||n16;
   const amica=board==='amica';
   if(amica)requireOk(mode==='pot'&&pack.fqbn==='esp8266:esp8266:nodemcuv2:eesz=4M2M','需要 NodeMCU 1.0 电位计固件');
-  if(n16)requireOk(mode==='wifi'&&pack.fqbn==='esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=disabled','需要 S3 N16R8 专用固件');
+  if(n16)requireOk(['pot','wifi'].includes(mode)&&pack.fqbn==='esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=disabled','需要 S3 N16R8 专用固件');
   if(mode==='wifi')requireOk(n16||board==='r4','此板型没有无线测试程序');
   const r4=board==='r4';
   if(r4)requireOk(pack.fqbn==='arduino:renesas_uno:unor4wifi','需要 UNO R4 WiFi 固件');

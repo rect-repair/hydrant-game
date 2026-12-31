@@ -47,3 +47,8 @@ footer a{font-size:13px} .sensor{display:flex;flex-direction:column}.instrument{
 .potWires div:nth-child(3) i{background:#00845d}.potWires div:nth-child(4) i{background:#e03e25}
 @media(max-width:1010px){#potPanel{grid-template-columns:repeat(2,minmax(0,1fr))}.potWires{grid-column:1/-1}}
 @media(max-width:675px){#potPanel{grid-template-columns:1fr}#potPanel .panel{padding:18px}.settings select{min-width:0;max-width:100%}.settings label{min-width:0}}
+
+#pPins {display:flex;border:1px solid #d4d8db;border-radius:8px;padding:3px;gap:2px}
+#pPins button {border:none;min-height:30px;padding:0 10px;font-size:14px;border-radius:5px}
+#pPins button[aria-pressed=true] {background:#202123;color:#fff}
+.knobCard .head {flex-wrap:wrap}

@@ -12,7 +12,7 @@
 <div id="notice" role="status">首次使用请先烧录固件。已烧录的板子可以直接连接串口。</div><progress hidden id="progress" max="100"></progress>
 <div id="potPanel" hidden>
 <section class="panel knobCard">
-<div class="head"><h2>旋钮角度</h2><span class="tag">B5K · A0</span></div>
+<div class="head"><h2>旋钮角度</h2><span class="tag" id="pAmica">B5K · A0</span><div id="pPins" role="group" aria-label="模拟输入" hidden><button id="p1" aria-pressed="true">GPIO1</button><button id="p2" aria-pressed="false">GPIO2</button></div></div>
 <div class="knobFace"><svg viewBox="0 0 260 201" role="img" aria-label="电位计位置">
 <g id="pTicks"></g>
 <circle cx="130" cy="120" r="80" fill="#e5e6e7"/>
@@ -32,7 +32,15 @@
 <p id="pHelp" role="status"></p>
 <button id="pRestore">清除校准</button>
 </section>
-<section class="panel potWires">
+<section class="panel potWires" id="s3Wires" hidden>
+<div class="head"><h2>断电接线</h2><span class="tag">ESP32-S3</span></div>
+<div><i></i>左脚 · 棕线<b>GND</b></div>
+<div><i></i>中脚 · 绿线<b id="pSignal">GPIO1</b></div>
+<div><i></i>右脚 · 红线<b>3V3</b></div>
+<p>天线朝上，右排 RX 下方依次是 1 和 2。一个旋钮只接一个信号脚，切换到对应输入查看。</p>
+<p>未接的输入会浮动。请勿接 5V。右端提前满量程时，可在红线上串入 1 kΩ 再校准。</p>
+</section>
+<section class="panel potWires" id="amicaWires">
 <div class="head"><h2>断电接线</h2><span class="tag">ESP8266</span></div>
 <div><i></i>左脚 · 棕线<b>GND</b></div>
 <div><i></i>中脚 · 绿线<b>A0</b></div>

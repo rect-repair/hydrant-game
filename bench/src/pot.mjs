@@ -1,6 +1,13 @@
 const $=id=>document.getElementById(id);
-const key='hydrant-amica-A0-v1';
-const standard={left:0,right:195,travel:270};
+let key,standard,pin=0;
+export function inputData(d,channel){
+  if(d?.pot!==1||d.cnt!==0||![0,1,2].includes(channel))return null;
+  const validPair=(a,b)=>Number.isInteger(a)&&a>=0&&a<=1023&&[-1,0,1].includes(b);
+  if(!validPair(d.ang,d.dir))return null;
+  if(channel===0)return 'ang2' in d||'dir2' in d?null:d;
+  if(!validPair(d.ang2,d.dir2))return null;
+  return channel===1?d:{...d,ang:d.ang2,dir:d.dir2};
+}
 const valid=c=>c&&[c.left,c.right].every(n=>Number.isInteger(n)&&n>=0&&n<=1023)
  && Math.abs(c.left-c.right)>=50 && Number.isFinite(c.travel)&&c.travel>=1&&c.travel<=360;
 
@@ -35,7 +42,19 @@ function travel(){
   if(!Number.isFinite(n)||n<1||n>360){message('总行程请填 1 至 360 度。');return null}
   return n;
 }
-export function initPot(mock){
+export function initPot(mock,channel=0){
+  pin=channel;
+  key=pin?'hydrant-s3n16-GPIO'+pin+'-v1':'hydrant-amica-A0-v1';
+  standard={left:0,right:pin?1023:195,travel:270};
+  $('pPins').hidden=$('s3Wires').hidden=!pin;
+  $('pAmica').hidden=$('amicaWires').hidden=!!pin;
+  if(pin){
+    $('pSignal').textContent='GPIO'+pin;
+    for(const n of [1,2]){
+      $('p'+n).setAttribute('aria-pressed',String(n===pin));
+      $('p'+n).onclick=()=>{if(pin!==n)initPot(sim,n)};
+    }
+  }
   sim=mock;live=null;stage=null;saved=null;
   try{const c=JSON.parse(localStorage.getItem(key));if(valid(c))saved=c}catch{}
   $('pTravel').disabled=$('pRestore').disabled=sim;
@@ -49,7 +68,7 @@ export function initPot(mock){
     if(!stage||!live||sim)return;
     const t=travel();if(t==null)return;
     const c={left:stage.left,right:live.ang,travel:t};
-    if(!valid(c)){message('两端读数太近，请检查 A0、GND 和电阻，再转到两端重试。');return}
+    if(!valid(c)){message('两端读数太近，请检查 '+(pin?'GPIO'+pin:'A0')+'、GND 和供电，再转到两端重试。');return}
     message('两端已保存。转回中间，读数应接近总行程的一半。');save(c);
   };
   $('pTravel').onchange=()=>{
@@ -63,7 +82,8 @@ export function initPot(mock){
   };
   refresh();showPot(null,false);
 }
-export function showPot(d,stale){
+export function showPot(frame,stale){
+  const d=inputData(frame,pin);
   const c=sim?standard:saved||standard;
   const r=reading(d,c);
   live=r&&!stale?d:null;
@@ -73,7 +93,7 @@ export function showPot(d,stale){
   $('pAngle').textContent=live?'≈ '+r.degrees.toFixed(1)+'°':'—';
   $('pMotion').textContent=stale?'信号中断':!live?'等待数据':r.direction>0?'向右转':r.direction<0?'向左转':'静止';
   $('pMotion').className=live&&r.direction?'moving':'';
-  $('pFlag').textContent=live&&live.ang===1023?'读数满量程，请检查限压':live&&r.limit?'超出当前范围，请校准':sim?'模拟 · 角度示意':saved?'按记录的两端换算':'预估 · 请先记录两端';
+  $('pFlag').textContent=live&&live.ang===1023?(pin?'已到 ADC 上限':'读数满量程，请检查限压'):live&&r.limit?'超出当前范围，请校准':sim?'模拟 · 角度示意':saved?'按记录的两端换算':'预估 · 请先记录两端';
   $('pNeedle').setAttribute('visibility',live?'visible':'hidden');
   $('pNeedle').setAttribute('transform','rotate('+(live?(r.degrees/c.travel-.5)*Math.min(300,c.travel):0)+' 130 117)');
 }

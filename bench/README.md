@@ -4,6 +4,16 @@
 
 桌面 Chrome 或 Edge 独立窗口打开调试台。可先点「模拟测试」，此时不会连接或写入开发板。退出模拟，选择板型和测试程序，核对版本后点「烧录固件」。每次烧录会覆盖旧程序，S3 还会写入引导程序和分区表。请使用已备份且允许改写的测试板。
 
+## ESP32-S3 N16R8 · B5K 双路测试
+
+[打开 S3 电位计测试](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=s3n16&mode=pot) · [与 Amica 共享的源码](../firmware/amica_pot/amica_pot.ino) · [编译记录](https://github.com/rect-repair/hydrant-game/actions/runs/52949777884)
+
+1. 断电。面向轴端，焊脚朝下。左脚接 GND，中脚接 GPIO1，右脚接 3V3。第二只旋钮可共用 3V3 和 GND，中脚单独接 GPIO2。仅一只旋钮时，两个信号脚任选一个。禁止接 5V，不能将两路滑动端并在一起。
+2. 用一根 USB 数据线，优先选 UART 接口。选 ESP32-S3 N16R8、B5K 角度与转向。仅适用于支持 DIO、可改写的 16 MB 测试板。烧录将替换旧程序、引导和分区表。若连接超时，按住 BOOT，短按 RST，保持按住 BOOT 重试，识别芯片后松开。完成后松开所有按键并点按 RST。
+3. 点「连接串口」，选择同一设备。在角度表上选中实际接线的 GPIO。未接的通道可能有随机读数。切换查看不用重刷，移动接线前务必断电。
+4. 逆时针转到左端停稳，记录左端。顺时针转到右端停稳，记录右端。再转回中间，观察角度和左右转向。按实测行程修改默认 270°。两路分别校准，设置保存在当前浏览器。如果右端提前达到 1023，可在 3V3 与电位计右脚间串 1 kΩ 电阻，重新校准。两只旋钮应各自串电阻。
+5. 本程序只通过 USB 串口输出读数。WiFi 调光、通用摇杆和编码器是独立程序。S3 的 GPIO1、GPIO2 均属 [ADC1](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html)，本程序不占用摇杆的 GPIO4/5 或编码器的 GPIO6/7。
+
 ## NodeMCU Amica · B5K 独立测试
 
 [打开 ESP8266 专用烧录页](https://hydrant-bench-rect.mixedcloak64.chatgpt.site/?board=amica) · [固件源码](../firmware/amica_pot/) · [编译记录](https://github.com/rect-repair/hydrant-game/actions/runs/52947604581)
@@ -69,7 +79,7 @@ S3 通用传感器版仅适用可用 DIO 的 ≥4 MB 通用板，按 4 MB 分区
 
 ## 固件来源与更新
 
-[GitHub Actions](https://github.com/rect-repair/hydrant-game/actions) 会在开发分支或 main 的固件文件更新后编译五个包，保留 14 天。Uno、通用 S3 和 R4 包都有两种传感器模式。R4 另含 USB 点阵与 WiFi 调光。S3 N16R8 专用包仅含 WiFi 调光。Amica 专用包仅含 B5K 测试。网页内置的是发布时核对的版本，不会静默更换。切换版本时，仅导入本仓库可信构建的 hydrant-amica、hydrant-r4、hydrant-s3n16、hydrant-s3 或 hydrant-uno ZIP。校验和验证传输完整性，不能证明未知固件的来源。
+[GitHub Actions](https://github.com/rect-repair/hydrant-game/actions) 会在开发分支或 main 的固件文件更新后编译五个包，保留 14 天。Uno、通用 S3 和 R4 包都有两种传感器模式。R4 另含 USB 点阵与 WiFi 调光。S3 N16R8 专用包提供 WiFi 调光和 B5K 双路测试，二选一烧录。Amica 专用包仅含 B5K 测试。网页内置的是发布时核对的版本，不会静默更换。切换版本时，仅导入本仓库可信构建的 hydrant-amica、hydrant-r4、hydrant-s3n16、hydrant-s3 或 hydrant-uno ZIP。校验和验证传输完整性，不能证明未知固件的来源。
 
 ## 开发
 
